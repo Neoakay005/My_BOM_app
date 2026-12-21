@@ -1,0 +1,25 @@
+name: cbam_bom
+description: CBAM malzeme reçetesi (BOM) ve CN kodu bazında tüketim takibi
+publish_to: 'none'
+version: 0.3.0+3
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  sqlite3: ^2.4.6
+  sqlite3_flutter_libs: ^0.5.26
+  path_provider: ^2.1.4
+  path: ^1.9.0
+  excel: ^4.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/seed.json

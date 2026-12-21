@@ -1,0 +1,605 @@
+import 'package:flutter/material.dart';
+
+import '../db.dart';
+import '../dialogs.dart';
+import '../models.dart';
+import '../util.dart';
+import '../widgets.dart';
+
+class UrunlerEkrani extends StatefulWidget {
+  const UrunlerEkrani({super.key});
+  @override
+  State<UrunlerEkrani> createState() => _UrunlerEkraniState();
+}
+
+class _UrunlerEkraniState extends State<UrunlerEkrani> {
+  List<Urun> _hepsi = [];
+  List<Musteri> _musteriler = [];
+  String _ara = '';
+  int? _secili;
+  final _kaydirma = ScrollController();
+  static const _satirYuksekligi = 56.0;
+
+  @override
+  void initState() {
+    super.initState();
+    final a = acilacakUrun.value;
+    if (a != null) {
+      _secili = a;
+      acilacakUrun.value = null;
+    }
+    _yukle();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _seciliyeKaydir());
+  }
+
+  @override
+  void dispose() {
+    _kaydirma.dispose();
+    super.dispose();
+  }
+
+  void _seciliyeKaydir() {
+    final i = _liste.indexWhere((u) => u.id == _secili);
+    if (i < 0 || !_kaydirma.hasClients) return;
+    final hedef = (i * _satirYuksekligi - 120).clamp(0.0, _kaydirma.position.maxScrollExtent);
+    _kaydirma.jumpTo(hedef);
+  }
+
+  void _yukle() => setState(() {
+        _hepsi = Db.i.urunListe();
+        _musteriler = Db.i.musteriListe();
+      });
+
+  int? get _musteri => urunMusteriFiltresi.value;
+
+  String get _filtreMetni {
+    final m = _musteri;
+    if (m == null) return 'Tüm müşteriler';
+    if (m == -1) return 'Müşterisi olmayanlar';
+    for (final x in _musteriler) {
+      if (x.id == m) return x.ad;
+    }
+    return 'Tüm müşteriler';
+  }
+
+  List<Urun> get _liste {
+    final parcalar = _ara.toLowerCase().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    final m = _musteri;
+    return _hepsi.where((u) {
+      if (m == -1 && u.musteriId != null) return false;
+      if (m != null && m != -1 && u.musteriId != m) return false;
+      final metin = '${u.ad} ${u.musteriAd ?? ''} ${u.gtip}'.toLowerCase();
+      return parcalar.every(metin.contains);
+    }).toList();
+  }
+
+  Future<void> _yeni() async {
+    final ad = await metinSor(context, 'Yeni ürün', 'Ürün adı');
+    if (ad == null || ad.isEmpty) return;
+    final m = _musteri;
+    _secili = Db.i.urunKaydet(Urun(ad: ad, musteriId: (m == null || m == -1) ? null : m));
+    _yukle();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final liste = _liste;
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final uyari = liste.where((u) => u.satir == 0 || u.netBruttenBuyuk).length;
+
+    return Row(children: [
+      // ---------------------------------------------------- sol liste
+      Container(
+        width: 340,
+        color: cs.surfaceContainerLowest,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 10, 10),
+            child: Row(children: [
+              Text('Ürünler', style: t.titleLarge),
+              const Spacer(),
+              IconButton.filledTonal(tooltip: 'Yeni ürün', onPressed: _yeni, icon: const Icon(Icons.add, size: 20)),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(children: [
+              AramaKutusu(ipucu: 'Ürün ara', onChanged: (v) => setState(() => _ara = v)),
+              const SizedBox(height: 8),
+              SecimAlani(
+                etiket: 'Müşteri',
+                metin: _filtreMetni,
+                onTap: () async {
+                  final s = await musteriSec(context, secili: _musteri, filtre: true);
+                  if (s == null) return;
+                  urunMusteriFiltresi.value = s.id;
+                  _secili = null;
+                  _yukle();
+                },
+              ),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+            child: Row(children: [
+              Text('${liste.length} ürün', style: t.bodySmall),
+              const Spacer(),
+              if (uyari > 0) Etiket('$uyari uyarı', renk: Colors.orange.shade800),
+            ]),
+          ),
+          const Divider(),
+          Expanded(
+            child: liste.isEmpty
+                ? Center(child: Text('Ürün yok.', style: t.bodySmall))
+                : ListView.builder(
+                    controller: _kaydirma,
+                    itemExtent: _satirYuksekligi,
+                    padding: const EdgeInsets.all(6),
+                    itemCount: liste.length,
+                    itemBuilder: (_, i) {
+                      final u = liste[i];
+                      Widget? isaret;
+                      if (u.satir == 0) {
+                        isaret = Tooltip(message: 'Reçete boş', child: Icon(Icons.warning_amber_rounded, size: 18, color: Colors.orange.shade700));
+                      } else if (u.netBruttenBuyuk) {
+                        isaret = Tooltip(message: 'Net ağırlık brütten büyük', child: Icon(Icons.error_outline, size: 18, color: cs.error));
+                      }
+                      return ListTile(
+                        selected: u.id == _secili,
+                        title: Text(u.ad, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500)),
+                        subtitle: Text(
+                          [u.musteriAd ?? 'Müşteri yok', u.brut == null ? '—' : '${fmtK(u.brut)} kg', if (u.kaplama.isNotEmpty) u.kaplama.replaceAll(',', ', ')].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: isaret,
+                        onTap: () => setState(() => _secili = u.id),
+                      );
+                    },
+                  ),
+          ),
+        ]),
+      ),
+      const VerticalDivider(width: 1),
+      // ---------------------------------------------------- sağ detay
+      Expanded(
+        child: _secili == null
+            ? Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.inventory_2_outlined, size: 40, color: cs.outline),
+                  const SizedBox(height: 8),
+                  Text('Soldan bir ürün seç', style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                ]),
+              )
+            : UrunDetay(
+                key: ValueKey(_secili),
+                urunId: _secili!,
+                onDegisti: _yukle,
+                onSilindi: () {
+                  _secili = null;
+                  _yukle();
+                },
+                onKopyalandi: (id) {
+                  _secili = id;
+                  _yukle();
+                },
+              ),
+      ),
+    ]);
+  }
+}
+
+// ======================================================================== detay
+class UrunDetay extends StatefulWidget {
+  final int urunId;
+  final VoidCallback onDegisti;
+  final VoidCallback onSilindi;
+  final ValueChanged<int> onKopyalandi;
+  const UrunDetay({super.key, required this.urunId, required this.onDegisti, required this.onSilindi, required this.onKopyalandi});
+  @override
+  State<UrunDetay> createState() => _UrunDetayState();
+}
+
+class _UrunDetayState extends State<UrunDetay> {
+  Urun? _u;
+  List<ReceteSatir> _satirlar = [];
+  List<Kaplama> _kaplamalar = [];
+  List<Musteri> _musteriler = [];
+  int? _musteriId;
+  bool _kirli = false;
+  double? _satis;
+  final _ad = TextEditingController();
+  final _brut = TextEditingController();
+  final _gtip = TextEditingController();
+  final _not = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _yukle(alanlar: true);
+  }
+
+  void _yukle({bool alanlar = false}) {
+    final u = Db.i.urun(widget.urunId);
+    setState(() {
+      _u = u;
+      _satirlar = Db.i.recete(widget.urunId);
+      _kaplamalar = Db.i.kaplamalar(widget.urunId);
+      _satis = Db.i.satisAdet(widget.urunId, seciliYil.value);
+      _musteriler = Db.i.musteriListe();
+      if (u != null && alanlar) {
+        _ad.text = u.ad;
+        _brut.text = u.brut == null ? '' : fmtK(u.brut);
+        _gtip.text = u.gtip;
+        _not.text = u.notu;
+        _musteriId = u.musteriId;
+        _kirli = false;
+      }
+    });
+  }
+
+  void _degisti() {
+    _yukle();
+    widget.onDegisti();
+  }
+
+  void _alanDegisti([Object? _]) {
+    if (!_kirli) setState(() => _kirli = true);
+  }
+
+  void _kaydet() {
+    final u = _u!;
+    final ad = _ad.text.trim();
+    if (ad.isEmpty) {
+      bildir(context, 'Ürün adı boş olamaz.');
+      return;
+    }
+    final brutMetin = _brut.text.trim();
+    final brut = brutMetin.isEmpty ? null : sayiOku(brutMetin);
+    if (brutMetin.isNotEmpty && brut == null) {
+      bildir(context, 'Brüt ağırlık sayı olmalı.');
+      return;
+    }
+    u
+      ..ad = ad
+      ..brut = brut
+      ..gtip = _gtip.text.trim()
+      ..notu = _not.text.trim()
+      ..musteriId = _musteriId;
+    Db.i.urunKaydet(u);
+    bildir(context, 'Kaydedildi.');
+    _kirli = false;
+    _degisti();
+  }
+
+  Future<void> _sil() async {
+    if (!await onayla(context, '"${_u!.ad}" ve reçetesi silinsin mi?')) return;
+    Db.i.urunSil(widget.urunId);
+    widget.onSilindi();
+  }
+
+  Future<void> _kopyala() async {
+    final ad = await metinSor(context, 'Ürünü kopyala', 'Yeni ürün adı', baslangic: '${_u!.ad} (kopya)');
+    if (ad == null || ad.isEmpty) return;
+    widget.onKopyalandi(Db.i.urunKopyala(widget.urunId, ad));
+  }
+
+  String get _musteriAdi {
+    for (final m in _musteriler) {
+      if (m.id == _musteriId) return m.ad;
+    }
+    return '—';
+  }
+
+  Future<void> _musteriSec() async {
+    final s = await musteriSec(context, secili: _musteriId);
+    if (s == null) return;
+    setState(() {
+      _musteriler = Db.i.musteriListe();
+      if (s.id != _musteriId) _kirli = true;
+      _musteriId = s.id;
+    });
+  }
+
+  Future<void> _satisaGit() async {
+    if (_kirli && !await onayla(context, 'Kaydedilmemiş değişiklikler var. Kaydetmeden satış sayfasına geçilsin mi?', evet: 'Geç')) {
+      return;
+    }
+    satislaraGit(widget.urunId);
+  }
+
+  Future<void> _kaplamaDuzenle([Kaplama? k]) async {
+    if (await kaplamaDuzenle(context, urunId: widget.urunId, k: k)) _degisti();
+  }
+
+  Future<void> _malzemeEkle() async {
+    final m = await malzemeSec(context);
+    if (m == null || !mounted) return;
+    if (_satirlar.any((s) => s.malzemeId == m.id)) {
+      bildir(context, '${m.ad} bu reçetede zaten var; miktarını düzenleyebilirsin.');
+      return;
+    }
+    final miktar = await miktarSor(context, baslik: m.ad, birim: m.birim);
+    if (miktar == null) return;
+    Db.i.receteEkle(widget.urunId, m.id!, miktar);
+    _degisti();
+  }
+
+  Future<void> _miktarDuzenle(ReceteSatir s) async {
+    final miktar = await miktarSor(context, baslik: s.malzemeAd, birim: s.birim, baslangic: s.miktar);
+    if (miktar == null) return;
+    Db.i.receteGuncelle(s.id, miktar);
+    _degisti();
+  }
+
+  Future<void> _satirSil(ReceteSatir s) async {
+    if (!await onayla(context, '${s.malzemeAd} reçeteden çıkarılsın mı?', evet: 'Çıkar')) return;
+    Db.i.receteSil(s.id);
+    _degisti();
+  }
+
+  Future<void> _malzemeKarti(ReceteSatir s) async {
+    final m = Db.i.malzeme(s.malzemeId);
+    if (m == null) return;
+    await malzemeDuzenle(context, m: m);
+    _degisti();
+  }
+
+  // ---------------------------------------------------- küçük tablo yardımcıları
+  TableRow _satir(List<Widget> hucreler, {bool baslik = false}) {
+    final cs = Theme.of(context).colorScheme;
+    return TableRow(
+      decoration: BoxDecoration(
+        color: baslik ? cs.surfaceContainerLow : null,
+        border: Border(bottom: BorderSide(color: cs.outlineVariant.withAlpha(baslik ? 255 : 120))),
+      ),
+      children: [
+        for (final h in hucreler)
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7), child: h),
+      ],
+    );
+  }
+
+  Widget _bas(String s, {bool sag = false}) => Text(s,
+      textAlign: sag ? TextAlign.right : TextAlign.left,
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant));
+
+  @override
+  Widget build(BuildContext context) {
+    final u = _u;
+    if (u == null) return const Center(child: Text('Ürün bulunamadı.'));
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final net = _satirlar.where((s) => s.birim == 'kg').fold<double>(0, (a, s) => a + s.miktar);
+    final brut = sayiOku(_brut.text);
+    final fazla = brut != null && net > brut + 0.0001;
+
+    final cnToplam = <String, double>{};
+    final cnAciklama = <String, String>{};
+    for (final s in _satirlar) {
+      final k = '${s.cnKod ?? ''}|${s.birim}';
+      cnToplam[k] = (cnToplam[k] ?? 0) + s.miktar;
+      cnAciklama[k] = s.cnAciklama ?? 'CN tanımsız';
+    }
+    final kaplamaKg = _kaplamalar.fold<double>(0, (a, k) => a + (k.miktarKg ?? 0));
+    final cnSayisi = _satirlar.map((s) => s.cnKod).whereType<String>().toSet().length;
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // ---------------------------------------------------- üst şerit
+      Padding(
+        padding: const EdgeInsets.fromLTRB(24, 16, 16, 12),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(u.ad, style: t.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: 2),
+              Text([u.musteriAd ?? 'Müşteri yok', if (u.gtip.isNotEmpty) 'GTİP ${u.gtip}'].join(' · '), style: t.bodySmall),
+            ]),
+          ),
+          if (_kirli) Padding(padding: const EdgeInsets.only(right: 8), child: Etiket('Kaydedilmedi', renk: Colors.orange.shade800)),
+          Tooltip(
+            message: 'Satış adetleri sayfasında bu ürüne git',
+            child: OutlinedButton.icon(
+              onPressed: _satisaGit,
+              icon: const Icon(Icons.edit_calendar_outlined, size: 18),
+              label: Text('${seciliYil.value} satış: ${_satis == null ? 'adet yok' : '${fmtK(_satis)} adet'}'),
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton.icon(onPressed: _kaydet, icon: const Icon(Icons.check, size: 18), label: const Text('Kaydet')),
+          const SizedBox(width: 4),
+          PopupMenuButton<String>(
+            tooltip: 'Diğer',
+            icon: const Icon(Icons.more_vert),
+            onSelected: (v) => v == 'kopya' ? _kopyala() : _sil(),
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'kopya', height: 38, child: ListTile(leading: Icon(Icons.copy, size: 18), title: Text('Kopyala'))),
+              PopupMenuItem(
+                value: 'sil',
+                height: 38,
+                child: ListTile(
+                  leading: Icon(Icons.delete_outline, size: 18, color: cs.error),
+                  title: Text('Sil', style: TextStyle(color: cs.error)),
+                ),
+              ),
+            ],
+          ),
+        ]),
+      ),
+      const Divider(),
+      Expanded(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // ------------------------------------------------ göstergeler
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              Gosterge('Net (kg malzeme)', '${fmtK(net)} kg', uyari: fazla),
+              Gosterge('Brüt', brut == null ? '—' : '${fmtK(brut)} kg'),
+              Gosterge('Fark', brut == null ? '—' : '${fmtK(brut - net)} kg', uyari: fazla),
+              Gosterge('Malzeme', '${_satirlar.length} kalem'),
+              Gosterge('CN kodu', '$cnSayisi farklı'),
+              if (kaplamaKg > 0) Gosterge('Kaplama malzemesi', '${fmtK(kaplamaKg)} kg'),
+            ]),
+            if (fazla)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text('Net malzeme toplamı brütten fazla; reçeteyi veya brüt değeri kontrol et.',
+                    style: t.bodySmall?.copyWith(color: cs.error)),
+              ),
+            const SizedBox(height: 16),
+            // ------------------------------------------------ bilgiler
+            Kart(
+              baslik: 'Ürün bilgileri',
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Wrap(spacing: 10, runSpacing: 10, children: [
+                  SizedBox(width: 420, child: metinAlani(_ad, 'Ürün adı', onChanged: _alanDegisti)),
+                  SizedBox(
+                    width: 290,
+                    child: SecimAlani(etiket: 'Müşteri', metin: _musteriAdi, onTap: _musteriSec),
+                  ),
+                  SizedBox(
+                    width: 140,
+                    child: metinAlani(_brut, 'Brüt ağırlık', sonEk: 'kg', onChanged: (v) {
+                      _alanDegisti();
+                      setState(() {});
+                    }),
+                  ),
+                  SizedBox(width: 180, child: metinAlani(_gtip, 'GTİP (ürün)', onChanged: _alanDegisti)),
+                  SizedBox(width: 620, child: metinAlani(_not, 'Not', onChanged: _alanDegisti)),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 14),
+            // ------------------------------------------------ reçete
+            Kart(
+              baslik: 'Malzeme reçetesi · 1 ürün',
+              sag: [
+                FilledButton.tonalIcon(onPressed: _malzemeEkle, icon: const Icon(Icons.add, size: 18), label: const Text('Malzeme ekle')),
+              ],
+              child: _satirlar.isEmpty
+                  ? Padding(padding: const EdgeInsets.all(12), child: Text('Henüz malzeme yok.', style: t.bodySmall))
+                  : Table(
+                      columnWidths: const {
+                        0: FlexColumnWidth(3),
+                        1: FlexColumnWidth(1.6),
+                        2: FixedColumnWidth(120),
+                        3: FixedColumnWidth(100),
+                        4: FixedColumnWidth(56),
+                        5: FixedColumnWidth(80),
+                      },
+                      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                      children: [
+                        _satir([_bas('Malzeme'), _bas('Grup'), _bas('CN kodu'), _bas('Miktar', sag: true), _bas('Birim'), const SizedBox()],
+                            baslik: true),
+                        for (final s in _satirlar)
+                          _satir([
+                            InkWell(
+                              onTap: () => _malzemeKarti(s),
+                              child: Text(s.malzemeAd, style: TextStyle(color: cs.primary, fontWeight: FontWeight.w500)),
+                            ),
+                            Text(s.grup, style: t.bodySmall),
+                            s.cnKod == null
+                                ? Align(alignment: Alignment.centerLeft, child: Etiket('CN yok', renk: cs.error))
+                                : Tooltip(message: s.cnAciklama ?? '', child: Text(cnFmt(s.cnKod))),
+                            InkWell(
+                              onTap: () => _miktarDuzenle(s),
+                              child: Text(fmtK(s.miktar), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            ),
+                            Text(s.birim, style: t.bodySmall),
+                            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                              _kucukDugme(Icons.edit_outlined, 'Miktarı düzenle', () => _miktarDuzenle(s)),
+                              _kucukDugme(Icons.close, 'Reçeteden çıkar', () => _satirSil(s)),
+                            ]),
+                          ]),
+                      ],
+                    ),
+            ),
+            const SizedBox(height: 14),
+            Kart(
+              baslik: 'Yüzey işlem / kaplama · 1 ürün',
+              sag: [
+                FilledButton.tonalIcon(onPressed: () => _kaplamaDuzenle(), icon: const Icon(Icons.add, size: 18), label: const Text('İşlem ekle')),
+              ],
+              child: _kaplamalar.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text('Kaplama yok. Galvaniz, toz boya, eloksal gibi işlemleri buradan ekle.', style: t.bodySmall),
+                    )
+                  : Table(
+                      columnWidths: const {
+                        0: FlexColumnWidth(2),
+                        1: FlexColumnWidth(2),
+                        2: FlexColumnWidth(1.2),
+                        3: FixedColumnWidth(80),
+                        4: FixedColumnWidth(90),
+                        5: FixedColumnWidth(90),
+                        6: FlexColumnWidth(1.5),
+                        7: FixedColumnWidth(70),
+                      },
+                      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                      children: [
+                        _satir([
+                          _bas('İşlem'), _bas('Malzeme'), _bas('Renk / RAL'), _bas('Kalınlık'),
+                          _bas('Miktar (kg)', sag: true), _bas('Yüzey (m²)', sag: true), _bas('Uygulayan'), const SizedBox(),
+                        ], baslik: true),
+                        for (final k in _kaplamalar)
+                          _satir([
+                            InkWell(
+                              onTap: () => _kaplamaDuzenle(k),
+                              child: Text(k.tur, style: TextStyle(color: cs.primary, fontWeight: FontWeight.w500)),
+                            ),
+                            Text(k.malzeme),
+                            Text(k.renk),
+                            Text(k.kalinlik, style: t.bodySmall),
+                            Text(k.miktarKg == null ? '—' : fmtK(k.miktarKg), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            Text(k.alanM2 == null ? '—' : fmtK(k.alanM2), textAlign: TextAlign.right),
+                            Text(k.uygulayan, style: t.bodySmall),
+                            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                              _kucukDugme(Icons.edit_outlined, 'Düzenle', () => _kaplamaDuzenle(k)),
+                              _kucukDugme(Icons.close, 'Sil', () async {
+                                if (!await onayla(context, '"${k.tur}" kaydı silinsin mi?')) return;
+                                Db.i.kaplamaSil(k.id!);
+                                _degisti();
+                              }),
+                            ]),
+                          ]),
+                      ],
+                    ),
+            ),
+            if (cnToplam.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Kart(
+                baslik: 'CN kırılımı · 1 ürün',
+                child: Table(
+                  columnWidths: const {0: FixedColumnWidth(120), 1: FlexColumnWidth(), 2: FixedColumnWidth(100), 3: FixedColumnWidth(56)},
+                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                  children: [
+                    _satir([_bas('CN kodu'), _bas('Açıklama'), _bas('Miktar', sag: true), _bas('Birim')], baslik: true),
+                    for (final e in cnToplam.entries)
+                      _satir([
+                        Text(e.key.split('|').first.isEmpty ? '—' : cnFmt(e.key.split('|').first)),
+                        Text(cnAciklama[e.key] ?? '', overflow: TextOverflow.ellipsis),
+                        Text(fmtK(e.value), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(e.key.split('|').last, style: t.bodySmall),
+                      ]),
+                  ],
+                ),
+              ),
+            ],
+          ]),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _kucukDugme(IconData ikon, String ipucu, VoidCallback f) => IconButton(
+        tooltip: ipucu,
+        onPressed: f,
+        icon: Icon(ikon, size: 16),
+        visualDensity: VisualDensity.compact,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+      );
+}

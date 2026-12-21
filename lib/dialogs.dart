@@ -1,0 +1,681 @@
+import 'package:flutter/material.dart';
+
+import 'db.dart';
+import 'models.dart';
+import 'util.dart';
+import 'widgets.dart';
+
+String _hataMetni(Object e) {
+  final m = e.toString();
+  if (m.contains('UNIQUE')) return 'Bu kod/ad ile kayıt zaten var.';
+  if (m.contains('FOREIGN KEY')) return 'Bu kayıt başka yerlerde kullanılıyor, silinemez.';
+  return m;
+}
+
+Widget _hataYazisi(String? hata) => hata == null
+    ? const SizedBox.shrink()
+    : Padding(padding: const EdgeInsets.only(top: 8), child: Text(hata, style: const TextStyle(color: Colors.red)));
+
+// ------------------------------------------------------------------ basit
+Future<String?> metinSor(BuildContext context, String baslik, String etiket, {String baslangic = ''}) {
+  final c = TextEditingController(text: baslangic);
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(baslik),
+      content: SizedBox(
+        width: 480,
+        child: TextField(
+          controller: c,
+          autofocus: true,
+          decoration: InputDecoration(labelText: etiket),
+          onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Tamam')),
+      ],
+    ),
+  );
+}
+
+Future<double?> miktarSor(BuildContext context, {required String baslik, required String birim, double? baslangic}) {
+  return showDialog<double>(context: context, builder: (_) => _MiktarDialog(baslik: baslik, birim: birim, baslangic: baslangic));
+}
+
+class _MiktarDialog extends StatefulWidget {
+  final String baslik;
+  final String birim;
+  final double? baslangic;
+  const _MiktarDialog({required this.baslik, required this.birim, this.baslangic});
+  @override
+  State<_MiktarDialog> createState() => _MiktarDialogState();
+}
+
+class _MiktarDialogState extends State<_MiktarDialog> {
+  late final _c = TextEditingController(text: widget.baslangic == null ? '' : fmtK(widget.baslangic));
+  String? _hata;
+
+  void _tamam() {
+    final v = sayiOku(_c.text);
+    if (v == null || v <= 0) {
+      setState(() => _hata = 'Sıfırdan büyük bir sayı gir (ör. 12,5).');
+      return;
+    }
+    Navigator.pop(context, v);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(widget.baslik),
+        content: SizedBox(
+          width: 360,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            TextField(
+              controller: _c,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: '1 ürün için miktar',
+                suffixText: widget.birim,
+              ),
+              onSubmitted: (_) => _tamam(),
+            ),
+            _hataYazisi(_hata),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+          FilledButton(onPressed: _tamam, child: const Text('Tamam')),
+        ],
+      );
+}
+
+// ------------------------------------------------------------------ malzeme seçici
+Future<Malzeme?> malzemeSec(BuildContext context) =>
+    showDialog<Malzeme>(context: context, builder: (_) => const _MalzemeSecDialog());
+
+class _MalzemeSecDialog extends StatefulWidget {
+  const _MalzemeSecDialog();
+  @override
+  State<_MalzemeSecDialog> createState() => _MalzemeSecDialogState();
+}
+
+class _MalzemeSecDialogState extends State<_MalzemeSecDialog> {
+  List<Malzeme> _hepsi = Db.i.malzemeListe();
+  String _ara = '';
+  String? _grup;
+
+  List<Malzeme> get _liste {
+    final parcalar = _ara.toLowerCase().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    return _hepsi.where((m) {
+      if (_grup != null && m.grup != _grup) return false;
+      final metin = '${m.ad} ${m.grup} ${m.form} ${m.olcu} ${m.cnKod ?? ''}'.toLowerCase();
+      return parcalar.every(metin.contains);
+    }).toList();
+  }
+
+  Future<void> _yeni() async {
+    final y = await malzemeDuzenle(context, onerilenAd: _ara);
+    if (!mounted) return;
+    if (y != null) {
+      Navigator.pop(context, y);
+    } else {
+      setState(() => _hepsi = Db.i.malzemeListe());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gruplar = _hepsi.map((m) => m.grup).toSet().toList()..sort();
+    final liste = _liste;
+    return AlertDialog(
+      title: const Text('Malzeme seç'),
+      content: SizedBox(
+        width: 680,
+        height: 520,
+        child: Column(children: [
+          Row(children: [
+            Expanded(
+              child: TextField(
+                autofocus: true,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search, size: 20),
+                  hintText: 'Ara (ör. "sac 5", "st37 mil", "7606")',
+                  isDense: true,
+                ),
+                onChanged: (v) => setState(() => _ara = v),
+                onSubmitted: (_) {
+                  if (liste.length == 1) Navigator.pop(context, liste.first);
+                },
+              ),
+            ),
+            const SizedBox(width: 12),
+            DropdownButton<String?>(
+              value: _grup,
+              hint: const Text('Tüm gruplar'),
+              items: [
+                const DropdownMenuItem<String?>(value: null, child: Text('Tüm gruplar')),
+                for (final g in gruplar) DropdownMenuItem<String?>(value: g, child: Text(g)),
+              ],
+              onChanged: (v) => setState(() => _grup = v),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Expanded(
+            child: liste.isEmpty
+                ? const Center(child: Text('Eşleşen malzeme yok. "Listede yok" ile yenisini ekleyebilirsin.'))
+                : ListView.builder(
+                    itemCount: liste.length,
+                    itemBuilder: (_, i) {
+                      final m = liste[i];
+                      return ListTile(
+                        dense: true,
+                        title: Text(m.ad),
+                        subtitle: Text('${m.grup} · ${m.birim} · CN ${m.cnKod == null ? 'yok' : cnFmt(m.cnKod)}'),
+                        onTap: () => Navigator.pop(context, m),
+                      );
+                    },
+                  ),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton.icon(onPressed: _yeni, icon: const Icon(Icons.add), label: const Text('Listede yok: yeni malzeme')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+      ],
+    );
+  }
+}
+
+// ------------------------------------------------------------------ malzeme kartı
+/// Yeni (m == null) veya mevcut malzemeyi düzenler. Kaydedilen malzemeyi döndürür; silinirse/vazgeçilirse null.
+Future<Malzeme?> malzemeDuzenle(BuildContext context, {Malzeme? m, String onerilenAd = ''}) =>
+    showDialog<Malzeme>(context: context, builder: (_) => _MalzemeDialog(m: m, onerilenAd: onerilenAd));
+
+class _MalzemeDialog extends StatefulWidget {
+  final Malzeme? m;
+  final String onerilenAd;
+  const _MalzemeDialog({this.m, this.onerilenAd = ''});
+  @override
+  State<_MalzemeDialog> createState() => _MalzemeDialogState();
+}
+
+class _MalzemeDialogState extends State<_MalzemeDialog> {
+  late final m = widget.m;
+  late final _ad = TextEditingController(text: m?.ad ?? widget.onerilenAd);
+  late final _grup = TextEditingController(text: m?.grup ?? '');
+  late final _form = TextEditingController(text: m?.form ?? '');
+  late final _olcu = TextEditingController(text: m?.olcu ?? '');
+  late final _ted = TextEditingController(text: m?.tedarikci ?? '');
+  late final _mense = TextEditingController(text: m?.mense ?? '');
+  late final _not = TextEditingController(text: m?.notu ?? '');
+  late String _birim = m?.birim ?? 'kg';
+  late int? _cnId = m?.cnId;
+  List<Cn> _cnler = Db.i.cnListe();
+  String? _hata;
+
+  Future<void> _yeniCn() async {
+    final c = await cnDuzenle(context);
+    if (c != null) {
+      setState(() {
+        _cnler = Db.i.cnListe();
+        _cnId = c.id;
+      });
+    }
+  }
+
+  void _kaydet() {
+    final ad = _ad.text.trim();
+    if (ad.isEmpty) {
+      setState(() => _hata = 'Malzeme adı boş olamaz.');
+      return;
+    }
+    final yeni = Malzeme(
+      id: m?.id,
+      ad: ad,
+      grup: _grup.text.trim(),
+      form: _form.text.trim(),
+      olcu: _olcu.text.trim(),
+      birim: _birim,
+      cnId: _cnId,
+      tedarikci: _ted.text.trim(),
+      mense: _mense.text.trim(),
+      notu: _not.text.trim(),
+    );
+    try {
+      final id = Db.i.malzemeKaydet(yeni);
+      Navigator.pop(context, Db.i.malzeme(id));
+    } catch (e) {
+      setState(() => _hata = _hataMetni(e));
+    }
+  }
+
+  Future<void> _sil() async {
+    if (!await onayla(context, '"${m!.ad}" silinsin mi?')) return;
+    try {
+      Db.i.malzemeSil(m!.id!);
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      setState(() => _hata = _hataMetni(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget yan(Widget a, Widget b) => Row(children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)]);
+    const ara = SizedBox(height: 12);
+    return AlertDialog(
+      title: Text(m == null ? 'Yeni malzeme' : 'Malzeme: ${m!.ad}'),
+      content: SizedBox(
+        width: 640,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const SizedBox(height: 4),
+            metinAlani(_ad, 'Malzeme adı *', yardim: 'ör. AL SAC 5mm, ST37 MİL ÇAP20'),
+            ara,
+            yan(
+              SecenekliMetin(controller: _grup, etiket: 'Grup (malzeme cinsi)', secenekler: Db.i.malzemeGruplari()),
+              SecenekliMetin(controller: _form, etiket: 'Form', secenekler: Db.i.malzemeFormlari()),
+            ),
+            ara,
+            yan(
+              metinAlani(_olcu, 'Ölçü', yardim: 'ör. 5 mm, Ø20, 40x40x2'),
+              EtiketliSecim<String>(
+                etiket: 'Birim',
+                value: _birim,
+                items: const [
+                  DropdownMenuItem(value: 'kg', child: Text('kg')),
+                  DropdownMenuItem(value: 'adet', child: Text('adet')),
+                ],
+                onChanged: (v) => setState(() => _birim = v ?? 'kg'),
+              ),
+            ),
+            ara,
+            Row(children: [
+              Expanded(
+                child: EtiketliSecim<int?>(
+                  etiket: 'CN kodu',
+                  value: _cnId,
+                  items: [
+                    const DropdownMenuItem<int?>(value: null, child: Text('— CN atanmadı —')),
+                    for (final c in _cnler)
+                      DropdownMenuItem<int?>(
+                        value: c.id,
+                        child: Text('${cnFmt(c.kod)}   ${c.aciklama}', overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => _cnId = v),
+                ),
+              ),
+              IconButton(tooltip: 'Yeni CN kodu tanımla', onPressed: _yeniCn, icon: const Icon(Icons.add_circle_outline)),
+            ]),
+            ara,
+            yan(
+              SecenekliMetin(controller: _ted, etiket: 'Tedarikçi', secenekler: Db.i.tedarikciler()),
+              SecenekliMetin(controller: _mense, etiket: 'Menşe ülke', secenekler: Db.i.menseler()),
+            ),
+            ara,
+            metinAlani(_not, 'Not', satir: 3),
+            if (m != null && m!.kullanim > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text('${m!.kullanim} ürün reçetesinde kullanılıyor; değişiklik hepsine yansır.',
+                    style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+              ),
+            _hataYazisi(_hata),
+          ]),
+        ),
+      ),
+      actions: [
+        if (m != null && m!.kullanim == 0)
+          TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: Colors.red))),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+        FilledButton(onPressed: _kaydet, child: const Text('Kaydet')),
+      ],
+    );
+  }
+}
+
+// ------------------------------------------------------------------ CN kartı
+Future<Cn?> cnDuzenle(BuildContext context, {Cn? c}) => showDialog<Cn>(context: context, builder: (_) => _CnDialog(c: c));
+
+class _CnDialog extends StatefulWidget {
+  final Cn? c;
+  const _CnDialog({this.c});
+  @override
+  State<_CnDialog> createState() => _CnDialogState();
+}
+
+class _CnDialogState extends State<_CnDialog> {
+  late final c = widget.c;
+  late final _kod = TextEditingController(text: c == null ? '' : cnFmt(c!.kod));
+  late final _acik = TextEditingController(text: c?.aciklama ?? '');
+  late final _not = TextEditingController(text: c?.notu ?? '');
+  late bool _kapsam = c?.kapsam ?? true;
+  late bool _onay = c?.onay ?? false;
+  String? _hata;
+
+  void _kaydet() {
+    final kod = cnNormal(_kod.text);
+    if (kod.length != 8) {
+      setState(() => _hata = 'CN kodu 8 haneli olmalı (ör. 7606 12 93).');
+      return;
+    }
+    final yeni = Cn(id: c?.id, kod: kod, aciklama: _acik.text.trim(), kapsam: _kapsam, onay: _onay, notu: _not.text.trim());
+    try {
+      yeni.id = Db.i.cnKaydet(yeni);
+      Navigator.pop(context, yeni);
+    } catch (e) {
+      setState(() => _hata = _hataMetni(e));
+    }
+  }
+
+  Future<void> _sil() async {
+    final ek = c!.kullanim > 0 ? '\n${c!.kullanim} malzemenin CN bağlantısı kaldırılacak.' : '';
+    if (!await onayla(context, '${cnFmt(c!.kod)} silinsin mi?$ek')) return;
+    Db.i.cnSil(c!.id!);
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(c == null ? 'Yeni CN kodu' : 'CN ${cnFmt(c!.kod)}'),
+        content: SizedBox(
+          width: 520,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const SizedBox(height: 4),
+            metinAlani(_kod, 'CN kodu (8 hane) *', yardim: 'Boşluklu ya da boşluksuz yazabilirsin'),
+            const SizedBox(height: 12),
+            metinAlani(_acik, 'Açıklama', satir: 2),
+            const SizedBox(height: 4),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('CBAM kapsamında'),
+              value: _kapsam,
+              onChanged: (v) => setState(() => _kapsam = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Kontrol ettim / onaylı'),
+              value: _onay,
+              onChanged: (v) => setState(() => _onay = v),
+            ),
+            metinAlani(_not, 'Not', satir: 2),
+            _hataYazisi(_hata),
+          ]),
+        ),
+        actions: [
+          if (c != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: Colors.red))),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+          FilledButton(onPressed: _kaydet, child: const Text('Kaydet')),
+        ],
+      );
+}
+
+// ------------------------------------------------------------------ müşteri kartı
+Future<Musteri?> musteriDuzenle(BuildContext context, {Musteri? m, String onerilenAd = ''}) =>
+    showDialog<Musteri>(context: context, builder: (_) => _MusteriDialog(m: m, onerilenAd: onerilenAd));
+
+class _MusteriDialog extends StatefulWidget {
+  final Musteri? m;
+  final String onerilenAd;
+  const _MusteriDialog({this.m, this.onerilenAd = ''});
+  @override
+  State<_MusteriDialog> createState() => _MusteriDialogState();
+}
+
+class _MusteriDialogState extends State<_MusteriDialog> {
+  late final m = widget.m;
+  late final _ad = TextEditingController(text: m?.ad ?? widget.onerilenAd);
+  late final _ulke = TextEditingController(text: m?.ulke ?? '');
+  String? _hata;
+
+  void _kaydet() {
+    final ad = _ad.text.trim();
+    if (ad.isEmpty) {
+      setState(() => _hata = 'Müşteri adı boş olamaz.');
+      return;
+    }
+    final yeni = Musteri(id: m?.id, ad: ad, ulke: _ulke.text.trim());
+    try {
+      yeni.id = Db.i.musteriKaydet(yeni);
+      Navigator.pop(context, yeni);
+    } catch (e) {
+      setState(() => _hata = _hataMetni(e));
+    }
+  }
+
+  Future<void> _sil() async {
+    final ek = m!.urunSayisi > 0 ? '\n${m!.urunSayisi} ürünün müşteri bilgisi boşalacak.' : '';
+    if (!await onayla(context, '"${m!.ad}" silinsin mi?$ek')) return;
+    Db.i.musteriSil(m!.id!);
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(m == null ? 'Yeni müşteri' : m!.ad),
+        content: SizedBox(
+          width: 460,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(height: 4),
+            metinAlani(_ad, 'Müşteri adı *'),
+            const SizedBox(height: 12),
+            metinAlani(_ulke, 'Ülke'),
+            _hataYazisi(_hata),
+          ]),
+        ),
+        actions: [
+          if (m != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: Colors.red))),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+          FilledButton(onPressed: _kaydet, child: const Text('Kaydet')),
+        ],
+      );
+}
+
+// ------------------------------------------------------------------ müşteri seçici (aramalı)
+/// Seçim sonucu. Dialog kapatılırsa null döner; "müşteri yok" seçilirse id == null olur.
+class MusteriSecimi {
+  final int? id;
+  const MusteriSecimi(this.id);
+}
+
+/// [filtre] true ise "Tüm müşteriler" (null) ve "Müşterisi olmayanlar" (-1) seçenekleri çıkar.
+Future<MusteriSecimi?> musteriSec(BuildContext context, {int? secili, bool filtre = false}) =>
+    showDialog<MusteriSecimi>(context: context, builder: (_) => _MusteriSecDialog(secili: secili, filtre: filtre));
+
+class _MusteriSecDialog extends StatefulWidget {
+  final int? secili;
+  final bool filtre;
+  const _MusteriSecDialog({this.secili, this.filtre = false});
+  @override
+  State<_MusteriSecDialog> createState() => _MusteriSecDialogState();
+}
+
+class _MusteriSecDialogState extends State<_MusteriSecDialog> {
+  List<Musteri> _hepsi = Db.i.musteriListe();
+  String _ara = '';
+
+  List<Musteri> get _liste {
+    final parcalar = _ara.toLowerCase().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    return _hepsi.where((m) => parcalar.every('${m.ad} ${m.ulke}'.toLowerCase().contains)).toList();
+  }
+
+  Future<void> _yeni() async {
+    final m = await musteriDuzenle(context, onerilenAd: _ara.trim());
+    if (!mounted) return;
+    if (m != null) {
+      Navigator.pop(context, MusteriSecimi(m.id));
+    } else {
+      setState(() => _hepsi = Db.i.musteriListe());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final liste = _liste;
+    final cs = Theme.of(context).colorScheme;
+    final ozel = <(int?, String, IconData)>[
+      if (widget.filtre) ...[
+        (null, 'Tüm müşteriler', Icons.select_all),
+        (-1, 'Müşterisi olmayanlar', Icons.person_off_outlined),
+      ] else
+        (null, 'Müşteri yok', Icons.person_off_outlined),
+    ];
+    return AlertDialog(
+      title: const Text('Müşteri seç'),
+      content: SizedBox(
+        width: 520,
+        height: 460,
+        child: Column(children: [
+          TextField(
+            autofocus: true,
+            decoration: const InputDecoration(prefixIcon: Icon(Icons.search, size: 18), hintText: 'Müşteri adı veya ülke'),
+            onChanged: (v) => setState(() => _ara = v),
+            onSubmitted: (_) {
+              if (liste.length == 1) Navigator.pop(context, MusteriSecimi(liste.first.id));
+            },
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: ListView(children: [
+              if (_ara.trim().isEmpty)
+                for (final o in ozel)
+                  ListTile(
+                    leading: Icon(o.$3, size: 18, color: cs.onSurfaceVariant),
+                    title: Text(o.$2, style: TextStyle(color: cs.onSurfaceVariant)),
+                    selected: widget.secili == o.$1,
+                    onTap: () => Navigator.pop(context, MusteriSecimi(o.$1)),
+                  ),
+              for (final m in liste)
+                ListTile(
+                  leading: const Icon(Icons.business_outlined, size: 18),
+                  title: Text(m.ad),
+                  subtitle: Text([if (m.ulke.isNotEmpty) m.ulke, '${m.urunSayisi} ürün'].join(' · ')),
+                  selected: widget.secili == m.id,
+                  onTap: () => Navigator.pop(context, MusteriSecimi(m.id)),
+                ),
+              if (liste.isEmpty)
+                const Padding(padding: EdgeInsets.all(16), child: Text('Eşleşen müşteri yok. "Yeni müşteri" ile ekleyebilirsin.')),
+            ]),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton.icon(onPressed: _yeni, icon: const Icon(Icons.add, size: 18), label: const Text('Yeni müşteri')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+      ],
+    );
+  }
+}
+
+// ------------------------------------------------------------------ kaplama kartı
+/// Yeni (k == null) veya mevcut yüzey işlem/kaplama kaydı. Kaydedilirse ya da silinirse true döner.
+Future<bool> kaplamaDuzenle(BuildContext context, {required int urunId, Kaplama? k}) async =>
+    await showDialog<bool>(context: context, builder: (_) => _KaplamaDialog(urunId: urunId, k: k)) ?? false;
+
+class _KaplamaDialog extends StatefulWidget {
+  final int urunId;
+  final Kaplama? k;
+  const _KaplamaDialog({required this.urunId, this.k});
+  @override
+  State<_KaplamaDialog> createState() => _KaplamaDialogState();
+}
+
+class _KaplamaDialogState extends State<_KaplamaDialog> {
+  late final k = widget.k;
+  late final _tur = TextEditingController(text: k?.tur ?? '');
+  late final _malzeme = TextEditingController(text: k?.malzeme ?? '');
+  late final _kg = TextEditingController(text: k?.miktarKg == null ? '' : fmtK(k!.miktarKg));
+  late final _m2 = TextEditingController(text: k?.alanM2 == null ? '' : fmtK(k!.alanM2));
+  late final _kalinlik = TextEditingController(text: k?.kalinlik ?? '');
+  late final _renk = TextEditingController(text: k?.renk ?? '');
+  late final _uygulayan = TextEditingController(text: k?.uygulayan ?? '');
+  late final _not = TextEditingController(text: k?.notu ?? '');
+  String? _hata;
+
+  double? _sayi(TextEditingController c, String ad, List<String> hatalar) {
+    final t = c.text.trim();
+    if (t.isEmpty) return null;
+    final v = sayiOku(t);
+    if (v == null || v < 0) hatalar.add('$ad sayı olmalı');
+    return v;
+  }
+
+  void _kaydet() {
+    final tur = _tur.text.trim();
+    if (tur.isEmpty) {
+      setState(() => _hata = 'İşlem türünü seç ya da yaz (ör. Toz boya).');
+      return;
+    }
+    final hatalar = <String>[];
+    final kg = _sayi(_kg, 'Miktar', hatalar);
+    final m2 = _sayi(_m2, 'Yüzey alanı', hatalar);
+    if (hatalar.isNotEmpty) {
+      setState(() => _hata = hatalar.join(', '));
+      return;
+    }
+    Db.i.kaplamaKaydet(Kaplama(
+      id: k?.id,
+      urunId: widget.urunId,
+      tur: tur,
+      malzeme: _malzeme.text.trim(),
+      miktarKg: kg,
+      alanM2: m2,
+      kalinlik: _kalinlik.text.trim(),
+      renk: _renk.text.trim(),
+      uygulayan: _uygulayan.text.trim(),
+      notu: _not.text.trim(),
+    ));
+    Navigator.pop(context, true);
+  }
+
+  Future<void> _sil() async {
+    if (!await onayla(context, '"${k!.tur}" kaydı silinsin mi?')) return;
+    Db.i.kaplamaSil(k!.id!);
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget yan(Widget a, Widget b) => Row(children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)]);
+    const ara = SizedBox(height: 12);
+    return AlertDialog(
+      title: Text(k == null ? 'Yüzey işlem / kaplama ekle' : 'Yüzey işlem / kaplama'),
+      content: SizedBox(
+        width: 600,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const SizedBox(height: 4),
+            yan(
+              SecenekliMetin(controller: _tur, etiket: 'İşlem türü *', secenekler: Db.i.kaplamaTurleri()),
+              SecenekliMetin(controller: _malzeme, etiket: 'Kaplama malzemesi', secenekler: Db.i.kaplamaMalzemeleri()),
+            ),
+            ara,
+            yan(
+              metinAlani(_kg, 'Tüketilen miktar (1 ürün)', sonEk: 'kg', yardim: 'Çinko, toz boya vb. kg'),
+              metinAlani(_m2, 'Kaplanan yüzey (1 ürün)', sonEk: 'm²', yardim: 'Fason fiyatı m² ise'),
+            ),
+            ara,
+            yan(
+              metinAlani(_kalinlik, 'Kalınlık', yardim: 'ör. 70 µm'),
+              SecenekliMetin(controller: _renk, etiket: 'Renk / RAL', secenekler: Db.i.renkler()),
+            ),
+            ara,
+            SecenekliMetin(controller: _uygulayan, etiket: 'Uygulayan (kendi tesis / fason firma)', secenekler: Db.i.uygulayanlar()),
+            ara,
+            metinAlani(_not, 'Not', satir: 2),
+            _hataYazisi(_hata),
+          ]),
+        ),
+      ),
+      actions: [
+        if (k != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: Colors.red))),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Vazgeç')),
+        FilledButton(onPressed: _kaydet, child: const Text('Kaydet')),
+      ],
+    );
+  }
+}

@@ -1,0 +1,3362 @@
+{
+ "cn": [
+  {
+   "kod": "76042100",
+   "aciklama": "Alüminyum alaşımlı içi boş profiller",
+   "kapsam": 1
+  },
+  {
+   "kod": "76042910",
+   "aciklama": "Alüminyum alaşımlı çubuk ve miller (lama, mil, altıgen dahil)",
+   "kapsam": 1
+  },
+  {
+   "kod": "76042990",
+   "aciklama": "Alüminyum alaşımlı dolu profiller",
+   "kapsam": 1
+  },
+  {
+   "kod": "76061292",
+   "aciklama": "Alüminyum alaşımlı sac, dikdörtgen, < 3 mm",
+   "kapsam": 1
+  },
+  {
+   "kod": "76061293",
+   "aciklama": "Alüminyum alaşımlı sac, dikdörtgen, 3 mm - < 6 mm",
+   "kapsam": 1
+  },
+  {
+   "kod": "76061299",
+   "aciklama": "Alüminyum alaşımlı sac, dikdörtgen, >= 6 mm",
+   "kapsam": 1
+  },
+  {
+   "kod": "76082081",
+   "aciklama": "Alüminyum alaşımlı boru, ekstrüzyondan başka işlem görmemiş",
+   "kapsam": 1
+  },
+  {
+   "kod": "73066110",
+   "aciklama": "Kaynaklı kare/dikdörtgen kesitli boru, paslanmaz",
+   "kapsam": 1
+  },
+  {
+   "kod": "72193410",
+   "aciklama": "Paslanmaz yassı, soğuk haddeli, 0,5-1 mm, Ni >= %2,5",
+   "kapsam": 1
+  },
+  {
+   "kod": "72193310",
+   "aciklama": "Paslanmaz yassı, soğuk haddeli, >1 - <3 mm, Ni >= %2,5",
+   "kapsam": 1
+  },
+  {
+   "kod": "72193210",
+   "aciklama": "Paslanmaz yassı, soğuk haddeli, 3 - <4,75 mm, Ni >= %2,5",
+   "kapsam": 1
+  },
+  {
+   "kod": "72192210",
+   "aciklama": "Paslanmaz yassı, sıcak haddeli, rulo değil, 4,75-10 mm, Ni >= %2,5",
+   "kapsam": 1
+  },
+  {
+   "kod": "72192110",
+   "aciklama": "Paslanmaz yassı, sıcak haddeli, rulo değil, >10 mm, Ni >= %2,5",
+   "kapsam": 1
+  },
+  {
+   "kod": "72222031",
+   "aciklama": "Paslanmaz çubuk, soğuk çekilmiş, yuvarlak, Ø < 25 mm, Ni >= %2,5",
+   "kapsam": 1
+  },
+  {
+   "kod": "72222021",
+   "aciklama": "Paslanmaz çubuk, soğuk çekilmiş, yuvarlak, Ø 25 - <80 mm, Ni >= %2,5",
+   "kapsam": 1
+  },
+  {
+   "kod": "73064080",
+   "aciklama": "Kaynaklı yuvarlak boru, paslanmaz, diğer",
+   "kapsam": 1
+  },
+  {
+   "kod": "73066199",
+   "aciklama": "Kaynaklı kare/dikdörtgen kesitli boru, çelik, et > 2 mm",
+   "kapsam": 1
+  },
+  {
+   "kod": "72092690",
+   "aciklama": "Alaşımsız çelik yassı, soğuk haddeli, rulo değil, >1 - <3 mm",
+   "kapsam": 1
+  },
+  {
+   "kod": "72085390",
+   "aciklama": "Alaşımsız çelik yassı, sıcak haddeli, rulo değil, 3 - <4,75 mm",
+   "kapsam": 1
+  },
+  {
+   "kod": "72085299",
+   "aciklama": "Alaşımsız çelik yassı, sıcak haddeli, rulo değil, 4,75-10 mm, en < 2050 mm",
+   "kapsam": 1
+  },
+  {
+   "kod": "72085198",
+   "aciklama": "Alaşımsız çelik yassı, sıcak haddeli, rulo değil, >10 - 15 mm, en < 2050 mm",
+   "kapsam": 1
+  },
+  {
+   "kod": "72085120",
+   "aciklama": "Alaşımsız çelik yassı, sıcak haddeli, rulo değil, > 15 mm",
+   "kapsam": 1
+  },
+  {
+   "kod": "73063077",
+   "aciklama": "Kaynaklı yuvarlak boru, alaşımsız çelik, dış çap <= 168,3 mm, kaplamasız",
+   "kapsam": 1
+  },
+  {
+   "kod": "72149939",
+   "aciklama": "Alaşımsız çelik çubuk, sıcak haddeli, yuvarlak, Ø < 80 mm, C < %0,25",
+   "kapsam": 1
+  },
+  {
+   "kod": "83021000",
+   "aciklama": "Menteşeler (adi metal)",
+   "kapsam": 0
+  }
+ ],
+ "musteriler": [
+  {
+   "ad": "ATRADI GMBH",
+   "ulke": "Avusturya"
+  },
+  {
+   "ad": "GESA TRANSPORTTECHNIK",
+   "ulke": "Avusturya"
+  },
+  {
+   "ad": "GH GERÜSTHANDEL GMBH & CO. KG",
+   "ulke": "Almanya"
+  }
+ ],
+ "malzemeler": [
+  {
+   "ad": "AL PROFİL",
+   "grup": "Alüminyum",
+   "form": "Profil",
+   "olcu": "",
+   "birim": "kg",
+   "cn": "76042990",
+   "not": "Dolu profil varsayıldı; içi boş profilse 76042100. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL LAMA 15x3",
+   "grup": "Alüminyum",
+   "form": "Lama",
+   "olcu": "15x3",
+   "birim": "kg",
+   "cn": "76042910",
+   "not": "Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL LAMA 30x20",
+   "grup": "Alüminyum",
+   "form": "Lama",
+   "olcu": "30x20",
+   "birim": "kg",
+   "cn": "76042910",
+   "not": "Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL SAC 2mm",
+   "grup": "Alüminyum",
+   "form": "Sac",
+   "olcu": "2 mm",
+   "birim": "kg",
+   "cn": "76061292",
+   "not": "Boyasız sac varsayıldı (boyalıysa 76061250). Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL SAC 3mm",
+   "grup": "Alüminyum",
+   "form": "Sac",
+   "olcu": "3 mm",
+   "birim": "kg",
+   "cn": "76061293",
+   "not": "Boyasız sac varsayıldı (boyalıysa 76061250). Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL SAC 4mm",
+   "grup": "Alüminyum",
+   "form": "Sac",
+   "olcu": "4 mm",
+   "birim": "kg",
+   "cn": "76061293",
+   "not": "Boyasız sac varsayıldı (boyalıysa 76061250). Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL SAC 5mm",
+   "grup": "Alüminyum",
+   "form": "Sac",
+   "olcu": "5 mm",
+   "birim": "kg",
+   "cn": "76061293",
+   "not": "Boyasız sac varsayıldı (boyalıysa 76061250). Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL SAC 6mm",
+   "grup": "Alüminyum",
+   "form": "Sac",
+   "olcu": "6 mm",
+   "birim": "kg",
+   "cn": "76061299",
+   "not": "Boyasız sac varsayıldı (boyalıysa 76061250). Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL SAC 8mm",
+   "grup": "Alüminyum",
+   "form": "Sac",
+   "olcu": "8 mm",
+   "birim": "kg",
+   "cn": "76061299",
+   "not": "Boyasız sac varsayıldı (boyalıysa 76061250). Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL SAC 10mm",
+   "grup": "Alüminyum",
+   "form": "Sac",
+   "olcu": "10 mm",
+   "birim": "kg",
+   "cn": "76061299",
+   "not": "Boyasız sac varsayıldı (boyalıysa 76061250). Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL SAC 12mm",
+   "grup": "Alüminyum",
+   "form": "Sac",
+   "olcu": "12 mm",
+   "birim": "kg",
+   "cn": "76061299",
+   "not": "Boyasız sac varsayıldı (boyalıysa 76061250). Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL SAC 15mm",
+   "grup": "Alüminyum",
+   "form": "Sac",
+   "olcu": "15 mm",
+   "birim": "kg",
+   "cn": "76061299",
+   "not": "Boyasız sac varsayıldı (boyalıysa 76061250). Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL ÇETA SAC 2/3",
+   "grup": "Alüminyum",
+   "form": "Çeta (desenli) sac",
+   "olcu": "2/3 mm",
+   "birim": "kg",
+   "cn": "76061292",
+   "not": "Taban kalınlığı 2 mm varsayıldı; 3 mm ise 76061293. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL MİL ÇAP10",
+   "grup": "Alüminyum",
+   "form": "Mil",
+   "olcu": "ÇAP10",
+   "birim": "kg",
+   "cn": "76042910",
+   "not": "Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL MİL ÇAP28",
+   "grup": "Alüminyum",
+   "form": "Mil",
+   "olcu": "ÇAP28",
+   "birim": "kg",
+   "cn": "76042910",
+   "not": "Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL MİL ÇAP40",
+   "grup": "Alüminyum",
+   "form": "Mil",
+   "olcu": "ÇAP40",
+   "birim": "kg",
+   "cn": "76042910",
+   "not": "Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL MİL ÇAP60",
+   "grup": "Alüminyum",
+   "form": "Mil",
+   "olcu": "ÇAP60",
+   "birim": "kg",
+   "cn": "76042910",
+   "not": "Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL MİL ÇAP100",
+   "grup": "Alüminyum",
+   "form": "Mil",
+   "olcu": "ÇAP100",
+   "birim": "kg",
+   "cn": "76042910",
+   "not": "Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL MİL ÇAP27 Hexagon",
+   "grup": "Alüminyum",
+   "form": "Mil",
+   "olcu": "ÇAP27 Hexagon",
+   "birim": "kg",
+   "cn": "76042910",
+   "not": "Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL MİL ÇAP32 Hexagon",
+   "grup": "Alüminyum",
+   "form": "Mil",
+   "olcu": "ÇAP32 Hexagon",
+   "birim": "kg",
+   "cn": "76042910",
+   "not": "Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL BORU ÇAP18 t1.5",
+   "grup": "Alüminyum",
+   "form": "Boru",
+   "olcu": "ÇAP18 t1.5",
+   "birim": "kg",
+   "cn": "76082081",
+   "not": "Ekstrüzyon boru varsayıldı; kaynaklı ise 76082020, çekilmiş ise 76082089. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL BORU ÇAP21 t5",
+   "grup": "Alüminyum",
+   "form": "Boru",
+   "olcu": "ÇAP21 t5",
+   "birim": "kg",
+   "cn": "76082081",
+   "not": "Ekstrüzyon boru varsayıldı; kaynaklı ise 76082020, çekilmiş ise 76082089. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL BORU ÇAP21 t5.5",
+   "grup": "Alüminyum",
+   "form": "Boru",
+   "olcu": "ÇAP21 t5.5",
+   "birim": "kg",
+   "cn": "76082081",
+   "not": "Ekstrüzyon boru varsayıldı; kaynaklı ise 76082020, çekilmiş ise 76082089. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL BORU ÇAP22 t1.5",
+   "grup": "Alüminyum",
+   "form": "Boru",
+   "olcu": "ÇAP22 t1.5",
+   "birim": "kg",
+   "cn": "76082081",
+   "not": "Ekstrüzyon boru varsayıldı; kaynaklı ise 76082020, çekilmiş ise 76082089. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL BORU ÇAP25 t1.5",
+   "grup": "Alüminyum",
+   "form": "Boru",
+   "olcu": "ÇAP25 t1.5",
+   "birim": "kg",
+   "cn": "76082081",
+   "not": "Ekstrüzyon boru varsayıldı; kaynaklı ise 76082020, çekilmiş ise 76082089. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL BORU ÇAP25 t2",
+   "grup": "Alüminyum",
+   "form": "Boru",
+   "olcu": "ÇAP25 t2",
+   "birim": "kg",
+   "cn": "76082081",
+   "not": "Ekstrüzyon boru varsayıldı; kaynaklı ise 76082020, çekilmiş ise 76082089. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL BORU ÇAP30 t5",
+   "grup": "Alüminyum",
+   "form": "Boru",
+   "olcu": "ÇAP30 t5",
+   "birim": "kg",
+   "cn": "76082081",
+   "not": "Ekstrüzyon boru varsayıldı; kaynaklı ise 76082020, çekilmiş ise 76082089. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL BORU ÇAP35 t5",
+   "grup": "Alüminyum",
+   "form": "Boru",
+   "olcu": "ÇAP35 t5",
+   "birim": "kg",
+   "cn": "76082081",
+   "not": "Ekstrüzyon boru varsayıldı; kaynaklı ise 76082020, çekilmiş ise 76082089. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL BORU ÇAP60 t10",
+   "grup": "Alüminyum",
+   "form": "Boru",
+   "olcu": "ÇAP60 t10",
+   "birim": "kg",
+   "cn": "76082081",
+   "not": "Ekstrüzyon boru varsayıldı; kaynaklı ise 76082020, çekilmiş ise 76082089. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "AL BORU ÇAP115 t3",
+   "grup": "Alüminyum",
+   "form": "Boru",
+   "olcu": "ÇAP115 t3",
+   "birim": "kg",
+   "cn": "76082081",
+   "not": "Ekstrüzyon boru varsayıldı; kaynaklı ise 76082020, çekilmiş ise 76082089. Alaşımlı alüminyum varsayıldı (5xxx/6xxx). Alaşımsız (1xxx) ise 7604 10 / 7606 11 / 7608 10."
+  },
+  {
+   "ad": "PSL 304 PROFİL",
+   "grup": "Paslanmaz 304",
+   "form": "Profil",
+   "olcu": "",
+   "birim": "kg",
+   "cn": "73066110",
+   "not": "Kaynaklı kutu profil varsayıldı; köşebent/U ise 7222 40."
+  },
+  {
+   "ad": "PSL 304 SAC 1mm",
+   "grup": "Paslanmaz 304",
+   "form": "Sac",
+   "olcu": "1 mm",
+   "birim": "kg",
+   "cn": "72193410",
+   "not": "Soğuk haddeli (2B). Levha eni >= 600 mm varsayıldı; dar şerit (< 600 mm) ise 7220 pozisyonu."
+  },
+  {
+   "ad": "PSL 304 SAC 1.2mm",
+   "grup": "Paslanmaz 304",
+   "form": "Sac",
+   "olcu": "1.2 mm",
+   "birim": "kg",
+   "cn": "72193310",
+   "not": "Soğuk haddeli (2B). Levha eni >= 600 mm varsayıldı; dar şerit (< 600 mm) ise 7220 pozisyonu."
+  },
+  {
+   "ad": "PSL 304 SAC 1.5mm",
+   "grup": "Paslanmaz 304",
+   "form": "Sac",
+   "olcu": "1.5 mm",
+   "birim": "kg",
+   "cn": "72193310",
+   "not": "Soğuk haddeli (2B). Levha eni >= 600 mm varsayıldı; dar şerit (< 600 mm) ise 7220 pozisyonu."
+  },
+  {
+   "ad": "PSL 304 SAC 2mm",
+   "grup": "Paslanmaz 304",
+   "form": "Sac",
+   "olcu": "2 mm",
+   "birim": "kg",
+   "cn": "72193310",
+   "not": "Soğuk haddeli (2B). Levha eni >= 600 mm varsayıldı; dar şerit (< 600 mm) ise 7220 pozisyonu."
+  },
+  {
+   "ad": "PSL 304 SAC 3mm",
+   "grup": "Paslanmaz 304",
+   "form": "Sac",
+   "olcu": "3 mm",
+   "birim": "kg",
+   "cn": "72193210",
+   "not": "Soğuk haddeli varsayıldı; sıcak haddeli (No.1) ise 72192300. Levha eni >= 600 mm varsayıldı; dar şerit (< 600 mm) ise 7220 pozisyonu."
+  },
+  {
+   "ad": "PSL 304 SAC 4mm",
+   "grup": "Paslanmaz 304",
+   "form": "Sac",
+   "olcu": "4 mm",
+   "birim": "kg",
+   "cn": "72193210",
+   "not": "Soğuk haddeli varsayıldı; sıcak haddeli (No.1) ise 72192300. Levha eni >= 600 mm varsayıldı; dar şerit (< 600 mm) ise 7220 pozisyonu."
+  },
+  {
+   "ad": "PSL 304 SAC 5mm",
+   "grup": "Paslanmaz 304",
+   "form": "Sac",
+   "olcu": "5 mm",
+   "birim": "kg",
+   "cn": "72192210",
+   "not": "Sıcak haddeli levha varsayıldı; soğuk haddeli ise 72193100. Levha eni >= 600 mm varsayıldı; dar şerit (< 600 mm) ise 7220 pozisyonu."
+  },
+  {
+   "ad": "PSL 304 SAC 15mm",
+   "grup": "Paslanmaz 304",
+   "form": "Sac",
+   "olcu": "15 mm",
+   "birim": "kg",
+   "cn": "72192110",
+   "not": "Sıcak haddeli levha. Levha eni >= 600 mm varsayıldı; dar şerit (< 600 mm) ise 7220 pozisyonu."
+  },
+  {
+   "ad": "PSL 304 MİL ÇAP5",
+   "grup": "Paslanmaz 304",
+   "form": "Mil",
+   "olcu": "Ø5",
+   "birim": "kg",
+   "cn": "72222031",
+   "not": "Soğuk çekilmiş (parlak) mil varsayıldı; sıcak haddeli ise 72221181."
+  },
+  {
+   "ad": "PSL 304 MİL ÇAP12",
+   "grup": "Paslanmaz 304",
+   "form": "Mil",
+   "olcu": "Ø12",
+   "birim": "kg",
+   "cn": "72222031",
+   "not": "Soğuk çekilmiş (parlak) mil varsayıldı; sıcak haddeli ise 72221181."
+  },
+  {
+   "ad": "PSL 304 MİL ÇAP30",
+   "grup": "Paslanmaz 304",
+   "form": "Mil",
+   "olcu": "Ø30",
+   "birim": "kg",
+   "cn": "72222021",
+   "not": "Soğuk çekilmiş (parlak) mil varsayıldı; sıcak haddeli ise 72221181. Excel başlığında 'ÇA30' yazıyordu, ÇAP30 olarak düzeltildi."
+  },
+  {
+   "ad": "PSL 304 BORU ÇAP17 t1.5",
+   "grup": "Paslanmaz 304",
+   "form": "Boru",
+   "olcu": "Ø17 t1.5",
+   "birim": "kg",
+   "cn": "73064080",
+   "not": "Başlıkta 'BORU' yazmıyor, et kalınlığından boru varsayıldı."
+  },
+  {
+   "ad": "PSL 304 BORU ÇAP255 t2",
+   "grup": "Paslanmaz 304",
+   "form": "Boru",
+   "olcu": "Ø255 t2",
+   "birim": "kg",
+   "cn": "73064080",
+   "not": "Başlıkta 'BORU' yazmıyor; çap 255 mm mi 25,5 mm mi kontrol et."
+  },
+  {
+   "ad": "ST37 PROFİL",
+   "grup": "Çelik ST37",
+   "form": "Profil",
+   "olcu": "",
+   "birim": "kg",
+   "cn": "73066199",
+   "not": "Kaynaklı kutu profil, et > 2 mm varsayıldı; et <= 2 mm ise 73066192; L/U/I profil ise 7216."
+  },
+  {
+   "ad": "ST37 SAC 1.5mm",
+   "grup": "Çelik ST37",
+   "form": "Sac",
+   "olcu": "1.5 mm",
+   "birim": "kg",
+   "cn": "72092690",
+   "not": "Soğuk haddeli (DKP) varsayıldı; sıcak haddeli (HRP) ise 72085400; galvanizli ise 7210."
+  },
+  {
+   "ad": "ST37 SAC 2mm",
+   "grup": "Çelik ST37",
+   "form": "Sac",
+   "olcu": "2 mm",
+   "birim": "kg",
+   "cn": "72092690",
+   "not": "Soğuk haddeli (DKP) varsayıldı; sıcak haddeli (HRP) ise 72085400; galvanizli ise 7210."
+  },
+  {
+   "ad": "ST37 SAC 3mm",
+   "grup": "Çelik ST37",
+   "form": "Sac",
+   "olcu": "3 mm",
+   "birim": "kg",
+   "cn": "72085390",
+   "not": "Sıcak haddeli levha, rulo değil, en < 2050 mm varsayıldı."
+  },
+  {
+   "ad": "ST37 SAC 4mm",
+   "grup": "Çelik ST37",
+   "form": "Sac",
+   "olcu": "4 mm",
+   "birim": "kg",
+   "cn": "72085390",
+   "not": "Sıcak haddeli levha, rulo değil, en < 2050 mm varsayıldı."
+  },
+  {
+   "ad": "ST37 SAC 5mm",
+   "grup": "Çelik ST37",
+   "form": "Sac",
+   "olcu": "5 mm",
+   "birim": "kg",
+   "cn": "72085299",
+   "not": "Sıcak haddeli levha, rulo değil, en < 2050 mm varsayıldı."
+  },
+  {
+   "ad": "ST37 SAC 6mm",
+   "grup": "Çelik ST37",
+   "form": "Sac",
+   "olcu": "6 mm",
+   "birim": "kg",
+   "cn": "72085299",
+   "not": "Sıcak haddeli levha, rulo değil, en < 2050 mm varsayıldı."
+  },
+  {
+   "ad": "ST37 SAC 8mm",
+   "grup": "Çelik ST37",
+   "form": "Sac",
+   "olcu": "8 mm",
+   "birim": "kg",
+   "cn": "72085299",
+   "not": "Sıcak haddeli levha, rulo değil, en < 2050 mm varsayıldı."
+  },
+  {
+   "ad": "ST37 SAC 15mm",
+   "grup": "Çelik ST37",
+   "form": "Sac",
+   "olcu": "15 mm",
+   "birim": "kg",
+   "cn": "72085198",
+   "not": "Sıcak haddeli levha, rulo değil, en < 2050 mm varsayıldı."
+  },
+  {
+   "ad": "ST37 SAC 20mm",
+   "grup": "Çelik ST37",
+   "form": "Sac",
+   "olcu": "20 mm",
+   "birim": "kg",
+   "cn": "72085120",
+   "not": "Sıcak haddeli levha, rulo değil, en < 2050 mm varsayıldı."
+  },
+  {
+   "ad": "ST37 BORU ÇAP38 t4",
+   "grup": "Çelik ST37",
+   "form": "Boru",
+   "olcu": "ÇAP38 t4",
+   "birim": "kg",
+   "cn": "73063077",
+   "not": "Boru (Excel başlığındaki 'Dolu Mil' ifadesi hatalıydı). Kaynaklı boru varsayıldı; dikişsiz ise 7304 39."
+  },
+  {
+   "ad": "ST37 BORU ÇAP48 t3",
+   "grup": "Çelik ST37",
+   "form": "Boru",
+   "olcu": "ÇAP48 t3",
+   "birim": "kg",
+   "cn": "73063077",
+   "not": "Boru (Excel başlığındaki 'Dolu Mil' ifadesi hatalıydı). Kaynaklı boru varsayıldı; dikişsiz ise 7304 39."
+  },
+  {
+   "ad": "ST37 BORU ÇAP60 t5",
+   "grup": "Çelik ST37",
+   "form": "Boru",
+   "olcu": "ÇAP60 t5",
+   "birim": "kg",
+   "cn": "73063077",
+   "not": "Boru (Excel başlığındaki 'Dolu Mil' ifadesi hatalıydı). Kaynaklı boru varsayıldı; dikişsiz ise 7304 39."
+  },
+  {
+   "ad": "ST37 MİL ÇAP5",
+   "grup": "Çelik ST37",
+   "form": "Mil",
+   "olcu": "Ø5",
+   "birim": "kg",
+   "cn": "72149939",
+   "not": "Sıcak haddeli yuvarlak çubuk varsayıldı; soğuk çekilmiş ise 7215 50. Ø5 tel/filmaşin olabilir (7213/7217)."
+  },
+  {
+   "ad": "ST37 MİL ÇAP12",
+   "grup": "Çelik ST37",
+   "form": "Mil",
+   "olcu": "Ø12",
+   "birim": "kg",
+   "cn": "72149939",
+   "not": "Sıcak haddeli yuvarlak çubuk varsayıldı; soğuk çekilmiş ise 7215 50."
+  },
+  {
+   "ad": "ST37 MİL ÇAP14",
+   "grup": "Çelik ST37",
+   "form": "Mil",
+   "olcu": "Ø14",
+   "birim": "kg",
+   "cn": "72149939",
+   "not": "Sıcak haddeli yuvarlak çubuk varsayıldı; soğuk çekilmiş ise 7215 50."
+  },
+  {
+   "ad": "ST37 MİL ÇAP16",
+   "grup": "Çelik ST37",
+   "form": "Mil",
+   "olcu": "Ø16",
+   "birim": "kg",
+   "cn": "72149939",
+   "not": "Sıcak haddeli yuvarlak çubuk varsayıldı; soğuk çekilmiş ise 7215 50."
+  },
+  {
+   "ad": "ST37 MİL ÇAP18",
+   "grup": "Çelik ST37",
+   "form": "Mil",
+   "olcu": "Ø18",
+   "birim": "kg",
+   "cn": "72149939",
+   "not": "Sıcak haddeli yuvarlak çubuk varsayıldı; soğuk çekilmiş ise 7215 50."
+  },
+  {
+   "ad": "ST37 MİL ÇAP32",
+   "grup": "Çelik ST37",
+   "form": "Mil",
+   "olcu": "Ø32",
+   "birim": "kg",
+   "cn": "72149939",
+   "not": "Sıcak haddeli yuvarlak çubuk varsayıldı; soğuk çekilmiş ise 7215 50."
+  },
+  {
+   "ad": "ST37 MİL ÇAP40",
+   "grup": "Çelik ST37",
+   "form": "Mil",
+   "olcu": "Ø40",
+   "birim": "kg",
+   "cn": "72149939",
+   "not": "Sıcak haddeli yuvarlak çubuk varsayıldı; soğuk çekilmiş ise 7215 50."
+  },
+  {
+   "ad": "Menteşe Erkek",
+   "grup": "Aksesuar",
+   "form": "Menteşe",
+   "olcu": "",
+   "birim": "adet",
+   "cn": "83021000",
+   "not": "Satın alınan hazır parça, CBAM kapsamı dışında."
+  },
+  {
+   "ad": "Menteşe Dişi",
+   "grup": "Aksesuar",
+   "form": "Menteşe",
+   "olcu": "",
+   "birim": "adet",
+   "cn": "83021000",
+   "not": "Satın alınan hazır parça, CBAM kapsamı dışında."
+  },
+  {
+   "ad": "Kilit",
+   "grup": "Aksesuar",
+   "form": "Kilit",
+   "olcu": "",
+   "birim": "adet",
+   "cn": null,
+   "not": "Satın alınan hazır parça (8301), CBAM kapsamı dışında; CN girilmedi."
+  }
+ ],
+ "urunler": [
+  {
+   "ad": "GİDER KAPAĞI PSL - 170 X 860",
+   "musteri": null,
+   "brut": 2.1,
+   "excel_satir": 2,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.2mm",
+     "miktar": 2.1
+    }
+   ]
+  },
+  {
+   "ad": "GİDER KAPAĞI PSL - 170 X 560",
+   "musteri": null,
+   "brut": 1.4,
+   "excel_satir": 3,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.2mm",
+     "miktar": 1.4
+    }
+   ]
+  },
+  {
+   "ad": "GİDER KAPAĞI PSL - 190 X 190",
+   "musteri": null,
+   "brut": 0.5,
+   "excel_satir": 4,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.2mm",
+     "miktar": 0.5
+    }
+   ]
+  },
+  {
+   "ad": "RPT_294 SOL YAN DOLAP",
+   "musteri": null,
+   "brut": 20,
+   "excel_satir": 5,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 3.17
+    },
+    {
+     "malzeme": "PSL 304 SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 12.82
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 2.93
+    },
+    {
+     "malzeme": "Menteşe Erkek",
+     "miktar": 2.0
+    },
+    {
+     "malzeme": "Menteşe Dişi",
+     "miktar": 4.0
+    },
+    {
+     "malzeme": "Kilit",
+     "miktar": 1.0
+    }
+   ]
+  },
+  {
+   "ad": "RPT_295 SEPET KAPAĞI",
+   "musteri": null,
+   "brut": 3.29,
+   "excel_satir": 6,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 3.29
+    }
+   ]
+  },
+  {
+   "ad": "W700572",
+   "musteri": null,
+   "brut": 2.23,
+   "excel_satir": 7,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 4mm",
+     "miktar": 2.23
+    }
+   ]
+  },
+  {
+   "ad": "W700571",
+   "musteri": null,
+   "brut": 0.62,
+   "excel_satir": 8,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 0.62
+    }
+   ]
+  },
+  {
+   "ad": "W700451",
+   "musteri": null,
+   "brut": 0.082,
+   "excel_satir": 9,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 0.082
+    }
+   ]
+  },
+  {
+   "ad": "W700556",
+   "musteri": null,
+   "brut": 4.2,
+   "excel_satir": 10,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 2mm",
+     "miktar": 0.65
+    },
+    {
+     "malzeme": "PSL 304 SAC 3mm",
+     "miktar": 1.29
+    },
+    {
+     "malzeme": "PSL 304 SAC 5mm",
+     "miktar": 1.83
+    }
+   ]
+  },
+  {
+   "ad": "W700548",
+   "musteri": null,
+   "brut": 5,
+   "excel_satir": 11,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 3mm",
+     "miktar": 2.06
+    },
+    {
+     "malzeme": "PSL 304 MİL ÇAP12",
+     "miktar": 0.24
+    },
+    {
+     "malzeme": "PSL 304 MİL ÇAP30",
+     "miktar": 0.1
+    },
+    {
+     "malzeme": "PSL 304 BORU ÇAP255 t2",
+     "miktar": 2.39
+    }
+   ]
+  },
+  {
+   "ad": "W700508",
+   "musteri": null,
+   "brut": null,
+   "excel_satir": 12,
+   "recete": [
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.1
+    },
+    {
+     "malzeme": "AL MİL ÇAP100",
+     "miktar": 2.07
+    },
+    {
+     "malzeme": "PSL 304 SAC 2mm",
+     "miktar": 3.64
+    },
+    {
+     "malzeme": "PSL 304 SAC 3mm",
+     "miktar": 17.3
+    },
+    {
+     "malzeme": "PSL 304 SAC 4mm",
+     "miktar": 5.42
+    },
+    {
+     "malzeme": "PSL 304 MİL ÇAP12",
+     "miktar": 0.64
+    },
+    {
+     "malzeme": "PSL 304 MİL ÇAP30",
+     "miktar": 0.23
+    }
+   ]
+  },
+  {
+   "ad": "W700503",
+   "musteri": null,
+   "brut": null,
+   "excel_satir": 13,
+   "recete": [
+    {
+     "malzeme": "PSL 304 PROFİL",
+     "miktar": 2.36
+    },
+    {
+     "malzeme": "PSL 304 SAC 2mm",
+     "miktar": 0.96
+    },
+    {
+     "malzeme": "PSL 304 SAC 3mm",
+     "miktar": 0.07
+    },
+    {
+     "malzeme": "PSL 304 SAC 4mm",
+     "miktar": 26.6
+    },
+    {
+     "malzeme": "PSL 304 BORU ÇAP17 t1.5",
+     "miktar": 2.41
+    }
+   ]
+  },
+  {
+   "ad": "ECH_467 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 18,
+   "excel_satir": 14,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 16.81
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 0.13
+    }
+   ]
+  },
+  {
+   "ad": "ECH_1005 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 16,
+   "excel_satir": 15,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 13.74
+    },
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.08
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 0.12
+    },
+    {
+     "malzeme": "AL SAC 15mm",
+     "miktar": 0.47
+    }
+   ]
+  },
+  {
+   "ad": "KMD_2930",
+   "musteri": null,
+   "brut": 19,
+   "excel_satir": 16,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 3.22
+    },
+    {
+     "malzeme": "PSL 304 SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 14.63
+    }
+   ]
+  },
+  {
+   "ad": "KMD_2929",
+   "musteri": null,
+   "brut": 19,
+   "excel_satir": 17,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 3.22
+    },
+    {
+     "malzeme": "PSL 304 SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 14.63
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3151_REV YAN DOLAP FREN PANOLU",
+   "musteri": null,
+   "brut": 19,
+   "excel_satir": 18,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 3.22
+    },
+    {
+     "malzeme": "PSL 304 SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 13.68
+    }
+   ]
+  },
+  {
+   "ad": "KMD_2928_REV DEVE BOYNU DOLAP",
+   "musteri": null,
+   "brut": 71,
+   "excel_satir": 19,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 7.73
+    },
+    {
+     "malzeme": "PSL 304 SAC 5mm",
+     "miktar": 2.72
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 59.58
+    }
+   ]
+  },
+  {
+   "ad": "PLATFORM DÖŞEME",
+   "musteri": null,
+   "brut": 415,
+   "excel_satir": 20,
+   "recete": [
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 7.25
+    },
+    {
+     "malzeme": "AL SAC 6mm",
+     "miktar": 369.0
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 4.76
+    },
+    {
+     "malzeme": "AL MİL ÇAP28",
+     "miktar": 25.36
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5.5",
+     "miktar": 2.41
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3453",
+   "musteri": null,
+   "brut": 17.5,
+   "excel_satir": 21,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 16.82
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3453 (2)",
+   "musteri": null,
+   "brut": 17.5,
+   "excel_satir": 22,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 3.14
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 13.7
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3259",
+   "musteri": null,
+   "brut": 8,
+   "excel_satir": 23,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 6.67
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3259 (2)",
+   "musteri": null,
+   "brut": 8,
+   "excel_satir": 24,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 1.19
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 6.12
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3454",
+   "musteri": null,
+   "brut": 18.5,
+   "excel_satir": 25,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 17.77
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3454 (2)",
+   "musteri": null,
+   "brut": 18.5,
+   "excel_satir": 26,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 3.14
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 14.62
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3455",
+   "musteri": null,
+   "brut": 22.5,
+   "excel_satir": 27,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 21.65
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3455 (2)",
+   "musteri": null,
+   "brut": 22.5,
+   "excel_satir": 28,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 21.65
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3456",
+   "musteri": null,
+   "brut": 11,
+   "excel_satir": 29,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 10.64
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "ST37 SAC 3mm",
+     "miktar": 0.08
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3456 (2)",
+   "musteri": null,
+   "brut": 11,
+   "excel_satir": 30,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 10.64
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "ST37 SAC 3mm",
+     "miktar": 0.08
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3387",
+   "musteri": null,
+   "brut": 47,
+   "excel_satir": 31,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 37.9
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "ST37 SAC 6mm",
+     "miktar": 7.33
+    },
+    {
+     "malzeme": "ST37 SAC 15mm",
+     "miktar": 0.21
+    },
+    {
+     "malzeme": "ST37 SAC 20mm",
+     "miktar": 0.94
+    },
+    {
+     "malzeme": "ST37 MİL ÇAP5",
+     "miktar": 0.12
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3387 (2)",
+   "musteri": null,
+   "brut": 47,
+   "excel_satir": 32,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 37.9
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "ST37 SAC 6mm",
+     "miktar": 7.33
+    },
+    {
+     "malzeme": "ST37 SAC 15mm",
+     "miktar": 0.21
+    },
+    {
+     "malzeme": "ST37 SAC 20mm",
+     "miktar": 0.94
+    },
+    {
+     "malzeme": "ST37 MİL ÇAP5",
+     "miktar": 0.12
+    }
+   ]
+  },
+  {
+   "ad": "ECH_437 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 38,
+   "excel_satir": 33,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 28.13
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 3.9
+    },
+    {
+     "malzeme": "AL SAC 8mm",
+     "miktar": 0.37
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.03
+    }
+   ]
+  },
+  {
+   "ad": "ECH_424 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 51,
+   "excel_satir": 34,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 19.49
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 11.77
+    },
+    {
+     "malzeme": "AL BORU ÇAP60 t10",
+     "miktar": 15.95
+    }
+   ]
+  },
+  {
+   "ad": "25A00-76238-AA",
+   "musteri": null,
+   "brut": 2.75,
+   "excel_satir": 35,
+   "recete": [
+    {
+     "malzeme": "AL MİL ÇAP32 Hexagon",
+     "miktar": 0.15
+    },
+    {
+     "malzeme": "AL BORU ÇAP22 t1.5",
+     "miktar": 2.6
+    }
+   ]
+  },
+  {
+   "ad": "25A00-76240-AA",
+   "musteri": null,
+   "brut": 2.02,
+   "excel_satir": 36,
+   "recete": [
+    {
+     "malzeme": "AL MİL ÇAP27 Hexagon",
+     "miktar": 0.22
+    },
+    {
+     "malzeme": "AL BORU ÇAP18 t1.5",
+     "miktar": 1.8
+    }
+   ]
+  },
+  {
+   "ad": "ALUMİNİUM RAMP - ALÜMİNYUM RAMPA - ECH_2064",
+   "musteri": null,
+   "brut": 21,
+   "excel_satir": 37,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 15.54
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 1.43
+    },
+    {
+     "malzeme": "AL SAC 8mm",
+     "miktar": 1.47
+    }
+   ]
+  },
+  {
+   "ad": "AKSS0134 LOWBED SAC PANO DOLABI",
+   "musteri": null,
+   "brut": 18.5,
+   "excel_satir": 38,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 2.49
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 15.36
+    }
+   ]
+  },
+  {
+   "ad": "AKSS0134 LOWBED SAC PANO DOLABI (2)",
+   "musteri": null,
+   "brut": 18.5,
+   "excel_satir": 39,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 2.49
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 15.36
+    }
+   ]
+  },
+  {
+   "ad": "AKSS0133 LOWBED SAC TAKIM DOLABI",
+   "musteri": null,
+   "brut": 24,
+   "excel_satir": 40,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 3.61
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 19.57
+    }
+   ]
+  },
+  {
+   "ad": "AKSS0133 LOWBED SAC TAKIM DOLABI (2)",
+   "musteri": null,
+   "brut": 24,
+   "excel_satir": 41,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 3.61
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 19.57
+    }
+   ]
+  },
+  {
+   "ad": "AKSS0132 LOWBED SAC TAKIM DOLABI",
+   "musteri": null,
+   "brut": 18,
+   "excel_satir": 42,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 2.49
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 14.81
+    }
+   ]
+  },
+  {
+   "ad": "AKSS0132 LOWBED SAC TAKIM DOLABI (2)",
+   "musteri": null,
+   "brut": 18,
+   "excel_satir": 43,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 2.49
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 14.81
+    }
+   ]
+  },
+  {
+   "ad": "AKSS0131 LOWBED SAC HİDROLİK KUMANDA DOLABI",
+   "musteri": null,
+   "brut": 21.5,
+   "excel_satir": 44,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 1.73
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 12.88
+    },
+    {
+     "malzeme": "ST37 SAC 3mm",
+     "miktar": 6.04
+    }
+   ]
+  },
+  {
+   "ad": "AKSS0131 LOWBED SAC HİDROLİK KUMANDA DOLABI (2)",
+   "musteri": null,
+   "brut": 21.5,
+   "excel_satir": 45,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 1.73
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 12.88
+    },
+    {
+     "malzeme": "ST37 SAC 3mm",
+     "miktar": 6.04
+    }
+   ]
+  },
+  {
+   "ad": "ECH_3033 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 33,
+   "excel_satir": 46,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 9.66
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 6.55
+    },
+    {
+     "malzeme": "AL BORU ÇAP60 t10",
+     "miktar": 15.1
+    }
+   ]
+  },
+  {
+   "ad": "ALUMİNİUM RAMP - ALÜMİNYUM RAMPA - ECH_4025",
+   "musteri": null,
+   "brut": 40,
+   "excel_satir": 47,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 33.38
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 0.96
+    },
+    {
+     "malzeme": "AL MİL ÇAP60",
+     "miktar": 0.1
+    }
+   ]
+  },
+  {
+   "ad": "LD1016 UZUN ( 1 TK 2 ADET )",
+   "musteri": null,
+   "brut": 26.5,
+   "excel_satir": 48,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 17.55
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.3
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 0.41
+    },
+    {
+     "malzeme": "AL BORU ÇAP60 t10",
+     "miktar": 1.75
+    }
+   ]
+  },
+  {
+   "ad": "LD1016 KISA ( 1 TK 2 ADET )",
+   "musteri": null,
+   "brut": 29.5,
+   "excel_satir": 49,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 18.86
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.7
+    },
+    {
+     "malzeme": "AL BORU ÇAP60 t10",
+     "miktar": 3.5
+    }
+   ]
+  },
+  {
+   "ad": "CR-000077 ( 1 TK 2 ADET )",
+   "musteri": null,
+   "brut": 10.8,
+   "excel_satir": 50,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 5.92
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 2.32
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 1.55
+    }
+   ]
+  },
+  {
+   "ad": "ECH 2040 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 23,
+   "excel_satir": 51,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 21.21
+    },
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.01
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 0.12
+    }
+   ]
+  },
+  {
+   "ad": "25A00-76238-AA (2)",
+   "musteri": null,
+   "brut": 2.75,
+   "excel_satir": 52,
+   "recete": [
+    {
+     "malzeme": "AL MİL ÇAP32 Hexagon",
+     "miktar": 0.15
+    },
+    {
+     "malzeme": "AL BORU ÇAP22 t1.5",
+     "miktar": 2.6
+    }
+   ]
+  },
+  {
+   "ad": "25A00-76240-AA (2)",
+   "musteri": null,
+   "brut": 2.02,
+   "excel_satir": 53,
+   "recete": [
+    {
+     "malzeme": "AL MİL ÇAP27 Hexagon",
+     "miktar": 0.22
+    },
+    {
+     "malzeme": "AL BORU ÇAP18 t1.5",
+     "miktar": 1.8
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3090",
+   "musteri": null,
+   "brut": 73,
+   "excel_satir": 54,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 7.79
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 57.9
+    },
+    {
+     "malzeme": "ST37 SAC 5mm",
+     "miktar": 5.44
+    }
+   ]
+  },
+  {
+   "ad": "KMD_2928_REV DEVE BOYNU DOLAP (2)",
+   "musteri": null,
+   "brut": 71,
+   "excel_satir": 55,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 8.0
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 62.7
+    },
+    {
+     "malzeme": "ST37 SAC 5mm",
+     "miktar": 0.3
+    }
+   ]
+  },
+  {
+   "ad": "KMD_2928_REV DEVE BOYNU DOLAP (3)",
+   "musteri": null,
+   "brut": 71,
+   "excel_satir": 56,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 8.0
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 62.7
+    },
+    {
+     "malzeme": "ST37 SAC 5mm",
+     "miktar": 0.3
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 395X190X500 mm",
+   "musteri": null,
+   "brut": 6.1,
+   "excel_satir": 57,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.5
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.2
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.1
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 410X195X580 mm",
+   "musteri": null,
+   "brut": 7.1,
+   "excel_satir": 58,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 6.5
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.2
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.1
+    }
+   ]
+  },
+  {
+   "ad": "ÖZS_1 DOLAP",
+   "musteri": null,
+   "brut": 63.5,
+   "excel_satir": 59,
+   "recete": []
+  },
+  {
+   "ad": "RPT_260 DEVE DOLABI",
+   "musteri": null,
+   "brut": 15.3,
+   "excel_satir": 60,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 2.3
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 13.0
+    }
+   ]
+  },
+  {
+   "ad": "RPT_114 DEVE DOLABI",
+   "musteri": null,
+   "brut": 30,
+   "excel_satir": 61,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 5.0
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 25.0
+    }
+   ]
+  },
+  {
+   "ad": "RPT_115 DEVE DOLABI - SAĞ",
+   "musteri": null,
+   "brut": 25.5,
+   "excel_satir": 62,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 5.5
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 20.0
+    }
+   ]
+  },
+  {
+   "ad": "RPT_115 DEVE DOLABI - SOL",
+   "musteri": null,
+   "brut": 25.5,
+   "excel_satir": 63,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 5.5
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 20.0
+    }
+   ]
+  },
+  {
+   "ad": "RPT_112 DEVE DOLABI",
+   "musteri": null,
+   "brut": 20,
+   "excel_satir": 64,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 4.0
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 15.5
+    }
+   ]
+  },
+  {
+   "ad": "RPT_113 DEVE DOLABI - SAĞ",
+   "musteri": null,
+   "brut": 14,
+   "excel_satir": 65,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 1.5
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 12.0
+    }
+   ]
+  },
+  {
+   "ad": "RPT_113 DEVE DOLABI - SOL",
+   "musteri": null,
+   "brut": 14,
+   "excel_satir": 66,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 1.5
+    },
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 12.0
+    }
+   ]
+  },
+  {
+   "ad": "ECH_600 - ALÜMİNYUM RAMPA RP01137",
+   "musteri": null,
+   "brut": 90,
+   "excel_satir": 67,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 79.41
+    },
+    {
+     "malzeme": "AL SAC 8mm",
+     "miktar": 4.25
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 3.78
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.68
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5.5",
+     "miktar": 0.24
+    }
+   ]
+  },
+  {
+   "ad": "KMD_4030 ALÜMİNYUM RAMPA L:3500 MM",
+   "musteri": null,
+   "brut": 150,
+   "excel_satir": 68,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 112.27
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 18.53
+    },
+    {
+     "malzeme": "AL SAC 8mm",
+     "miktar": 7.59
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 6.59
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 1.02
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5.5",
+     "miktar": 0.36
+    }
+   ]
+  },
+  {
+   "ad": "KMD_2088",
+   "musteri": null,
+   "brut": 38.5,
+   "excel_satir": 69,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 31.58
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 4.96
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.34
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5.5",
+     "miktar": 0.12
+    }
+   ]
+  },
+  {
+   "ad": "KMD_2088 - RAMPA",
+   "musteri": null,
+   "brut": 38.5,
+   "excel_satir": 70,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 31.58
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 4.96
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.34
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5.5",
+     "miktar": 0.12
+    }
+   ]
+  },
+  {
+   "ad": "KMD_2089",
+   "musteri": null,
+   "brut": 38.5,
+   "excel_satir": 71,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 31.58
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 4.96
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.34
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5.5",
+     "miktar": 0.12
+    }
+   ]
+  },
+  {
+   "ad": "KMD_2089 - RAMPA",
+   "musteri": null,
+   "brut": 38.5,
+   "excel_satir": 72,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 31.58
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 4.96
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.34
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5.5",
+     "miktar": 0.12
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3198",
+   "musteri": null,
+   "brut": 50,
+   "excel_satir": 73,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 4mm",
+     "miktar": 45.0
+    },
+    {
+     "malzeme": "ST37 SAC 6mm",
+     "miktar": 2.82
+    },
+    {
+     "malzeme": "ST37 MİL ÇAP18",
+     "miktar": 0.08
+    },
+    {
+     "malzeme": "ST37 MİL ÇAP32",
+     "miktar": 1.25
+    }
+   ]
+  },
+  {
+   "ad": "KMD_3426 YAĞ TANKI 50 LT DEVE BOYNU ÜSTÜ",
+   "musteri": null,
+   "brut": 45,
+   "excel_satir": 74,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 4mm",
+     "miktar": 32.72
+    },
+    {
+     "malzeme": "ST37 SAC 6mm",
+     "miktar": 9.02
+    },
+    {
+     "malzeme": "ST37 MİL ÇAP32",
+     "miktar": 1.19
+    }
+   ]
+  },
+  {
+   "ad": "ECH400(4TON).03.3000.390.133 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 32.5,
+   "excel_satir": 75,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 29.86
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 1.95
+    }
+   ]
+  },
+  {
+   "ad": "Preassembly MT4595 Tepsi Makinesi Tepsi",
+   "musteri": null,
+   "brut": 1.2,
+   "excel_satir": 76,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1mm",
+     "miktar": 1.7
+    }
+   ]
+  },
+  {
+   "ad": "Paslanmaz_Waste_Guide",
+   "musteri": null,
+   "brut": 0.19,
+   "excel_satir": 77,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.2mm",
+     "miktar": 0.21
+    }
+   ]
+  },
+  {
+   "ad": "ECH_108 ALÜMİNYUM RAMPA - ARA GEÇİŞ RAMPASI",
+   "musteri": null,
+   "brut": 59,
+   "excel_satir": 78,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 37.71
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 0.53
+    },
+    {
+     "malzeme": "AL SAC 12mm",
+     "miktar": 13.89
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.28
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.17
+    }
+   ]
+  },
+  {
+   "ad": "ECH_111 ALÜMİNYUM RAMPA - OTOBÜS RAMPASI",
+   "musteri": null,
+   "brut": 186.5,
+   "excel_satir": 79,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 137.22
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 11.07
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.84
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.51
+    },
+    {
+     "malzeme": "ST37 PROFİL",
+     "miktar": 23.52
+    },
+    {
+     "malzeme": "ST37 SAC 3mm",
+     "miktar": 0.36
+    }
+   ]
+  },
+  {
+   "ad": "ECH4062 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 75,
+   "excel_satir": 80,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 65.38
+    },
+    {
+     "malzeme": "AL SAC 8mm",
+     "miktar": 3.25
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 3.3
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.28
+    }
+   ]
+  },
+  {
+   "ad": "00-EYP-2-KK 103-04-007",
+   "musteri": null,
+   "brut": 10,
+   "excel_satir": 81,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 9.22
+    }
+   ]
+  },
+  {
+   "ad": "00-EYP-2-KK103-04-008",
+   "musteri": null,
+   "brut": 4,
+   "excel_satir": 82,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 3.49
+    }
+   ]
+  },
+  {
+   "ad": "ECH_4007 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 84,
+   "excel_satir": 83,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 73.73
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 3.03
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 3.3
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.28
+    }
+   ]
+  },
+  {
+   "ad": "ECH_4046 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 92,
+   "excel_satir": 84,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 83.13
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 2.73
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 3.32
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.28
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 300X190X430",
+   "musteri": null,
+   "brut": 6.5,
+   "excel_satir": 85,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.77
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t1.5",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "PFLANZENTRÖGE - ALUMINIUM SAKSILIK - 1200 X 500 X 800 MM RAL 7006",
+   "musteri": null,
+   "brut": 53,
+   "excel_satir": 86,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 2.54
+    },
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 4.77
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 10.28
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 32.72
+    },
+    {
+     "malzeme": "AL MİL ÇAP28",
+     "miktar": 0.13
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.34
+    },
+    {
+     "malzeme": "AL BORU ÇAP115 t3",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "PFLANZENTRÖGE - ALUMINIUM SAKSILIK - 1200 X 950 X 800 MM RAL 7006",
+   "musteri": null,
+   "brut": 69.5,
+   "excel_satir": 87,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 2.84
+    },
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.86
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 16.39
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 41.53
+    },
+    {
+     "malzeme": "AL MİL ÇAP28",
+     "miktar": 0.13
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.42
+    },
+    {
+     "malzeme": "AL BORU ÇAP115 t3",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "PFLANZENTRÖGE - ALUMINIUM SAKSILIK - 3000 X 500 X 800 MM",
+   "musteri": null,
+   "brut": 129,
+   "excel_satir": 88,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 5.69
+    },
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 17.64
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 29.89
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 71.67
+    },
+    {
+     "malzeme": "AL MİL ÇAP28",
+     "miktar": 0.07
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.34
+    },
+    {
+     "malzeme": "AL BORU ÇAP30 t5",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP115 t3",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "PFLANZENTRÖGE - OG-2_1000x800_R",
+   "musteri": null,
+   "brut": 61,
+   "excel_satir": 89,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 2.68
+    },
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.05
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.52
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 15.65
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 34.01
+    },
+    {
+     "malzeme": "AL MİL ÇAP28",
+     "miktar": 0.13
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.34
+    },
+    {
+     "malzeme": "AL BORU ÇAP115 t3",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "Special Concept (225x255x550) Paslanmaz Box",
+   "musteri": null,
+   "brut": 7,
+   "excel_satir": 90,
+   "recete": [
+    {
+     "malzeme": "AL ÇETA SAC 2/3",
+     "miktar": 4.76
+    },
+    {
+     "malzeme": "PSL 304 SAC 1.5mm",
+     "miktar": 0.3
+    },
+    {
+     "malzeme": "PSL 304 MİL ÇAP5",
+     "miktar": 0.05
+    }
+   ]
+  },
+  {
+   "ad": "OLB_S_1_1 ÇELİK MALZEME 1.5 MM",
+   "musteri": null,
+   "brut": 4.7,
+   "excel_satir": 91,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 4.7
+    }
+   ]
+  },
+  {
+   "ad": "OLB_S_1_1 ÇELİK MALZEME 1.5 MM (2)",
+   "musteri": null,
+   "brut": 0.75,
+   "excel_satir": 92,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 0.75
+    }
+   ]
+  },
+  {
+   "ad": "FTLP_S_55 - 1040 + GALVANİSCH",
+   "musteri": null,
+   "brut": 0.11,
+   "excel_satir": 93,
+   "recete": [
+    {
+     "malzeme": "ST37 MİL ÇAP40",
+     "miktar": 0.66
+    }
+   ]
+  },
+  {
+   "ad": "FTEP_S_95 - 1040+ GALVANİSCH",
+   "musteri": null,
+   "brut": 0.07,
+   "excel_satir": 94,
+   "recete": [
+    {
+     "malzeme": "ST37 MİL ÇAP16",
+     "miktar": 0.15
+    }
+   ]
+  },
+  {
+   "ad": "FTUP_S_45 - 1.5 MM 1040+ GALVANİSCH",
+   "musteri": null,
+   "brut": 0.41,
+   "excel_satir": 95,
+   "recete": []
+  },
+  {
+   "ad": "1300 X 500 X 390 MM DOLAP",
+   "musteri": null,
+   "brut": 33,
+   "excel_satir": 96,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.2mm",
+     "miktar": 27.27
+    },
+    {
+     "malzeme": "PSL 304 SAC 2mm",
+     "miktar": 0.05
+    }
+   ]
+  },
+  {
+   "ad": "790 AS DOLAP",
+   "musteri": null,
+   "brut": 21,
+   "excel_satir": 97,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.2mm",
+     "miktar": 19.34
+    },
+    {
+     "malzeme": "PSL 304 SAC 2mm",
+     "miktar": 0.05
+    }
+   ]
+  },
+  {
+   "ad": "AS DOLAP",
+   "musteri": null,
+   "brut": 17,
+   "excel_satir": 98,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1.2mm",
+     "miktar": 15.61
+    },
+    {
+     "malzeme": "PSL 304 SAC 2mm",
+     "miktar": 0.05
+    }
+   ]
+  },
+  {
+   "ad": "CR-0000 Çukur Rampa",
+   "musteri": null,
+   "brut": 9.5,
+   "excel_satir": 99,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 4.37
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 2.3
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 1.8
+    }
+   ]
+  },
+  {
+   "ad": "BÜYÜK AR PARÇA",
+   "musteri": null,
+   "brut": 7.5,
+   "excel_satir": 100,
+   "recete": [
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 0.79
+    },
+    {
+     "malzeme": "AL SAC 12mm",
+     "miktar": 12.96
+    },
+    {
+     "malzeme": "AL BORU ÇAP35 t5",
+     "miktar": 0.23
+    }
+   ]
+  },
+  {
+   "ad": "KÜÇÜK ARA PARÇA",
+   "musteri": null,
+   "brut": 4.5,
+   "excel_satir": 101,
+   "recete": [
+    {
+     "malzeme": "AL SAC 8mm",
+     "miktar": 0.62
+    },
+    {
+     "malzeme": "AL SAC 12mm",
+     "miktar": 10.47
+    },
+    {
+     "malzeme": "AL MİL ÇAP40",
+     "miktar": 0.18
+    }
+   ]
+  },
+  {
+   "ad": "V PARÇA",
+   "musteri": null,
+   "brut": null,
+   "excel_satir": 102,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 2.59
+    }
+   ]
+  },
+  {
+   "ad": "ECH_4040 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 29,
+   "excel_satir": 103,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 23.99
+    },
+    {
+     "malzeme": "AL LAMA 30x20",
+     "miktar": 0.81
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 2.31
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.14
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.08
+    }
+   ]
+  },
+  {
+   "ad": "ORTA TAVA 1",
+   "musteri": null,
+   "brut": 12.5,
+   "excel_satir": 104,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 5.33
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 6.57
+    }
+   ]
+  },
+  {
+   "ad": "ORTA TAVA 2",
+   "musteri": null,
+   "brut": null,
+   "excel_satir": 105,
+   "recete": []
+  },
+  {
+   "ad": "AKTİF RAMPA - (ALÜMİNYUM)",
+   "musteri": null,
+   "brut": 30,
+   "excel_satir": 106,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 19.47
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 8.11
+    },
+    {
+     "malzeme": "AL SAC 10mm",
+     "miktar": 1.75
+    }
+   ]
+  },
+  {
+   "ad": "ETİKET SACI- 1",
+   "musteri": null,
+   "brut": null,
+   "excel_satir": 107,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1mm",
+     "miktar": 0.34
+    }
+   ]
+  },
+  {
+   "ad": "ETİKET SACI- 2",
+   "musteri": null,
+   "brut": null,
+   "excel_satir": 108,
+   "recete": [
+    {
+     "malzeme": "PSL 304 SAC 1mm",
+     "miktar": 0.4
+    }
+   ]
+  },
+  {
+   "ad": "ECH_4004 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 62,
+   "excel_satir": 109,
+   "recete": []
+  },
+  {
+   "ad": "ECH_3038 ALÜMİNYUM RAMPA",
+   "musteri": null,
+   "brut": 37.5,
+   "excel_satir": 110,
+   "recete": [
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 13.76
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 22.62
+    },
+    {
+     "malzeme": "AL SAC 6mm",
+     "miktar": 0.98
+    }
+   ]
+  },
+  {
+   "ad": "ECH 2090 RAMPA",
+   "musteri": null,
+   "brut": 37,
+   "excel_satir": 111,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 32.02
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 3.4
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.52
+    },
+    {
+     "malzeme": "AL MİL ÇAP10",
+     "miktar": 0.28
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.17
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 240 X 190 X 338 MM",
+   "musteri": null,
+   "brut": 3.3,
+   "excel_satir": 112,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 2.87
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 395 X 190 X 500 MM",
+   "musteri": null,
+   "brut": 6.1,
+   "excel_satir": 113,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.5
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 395 X 215 X 580 MM",
+   "musteri": null,
+   "brut": 7.2,
+   "excel_satir": 114,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 6.57
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 200X290X325",
+   "musteri": null,
+   "brut": 3.7,
+   "excel_satir": 115,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 3.22
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 215X400X440",
+   "musteri": null,
+   "brut": 5.9,
+   "excel_satir": 116,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.26
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 285 X 175 X 585 MM",
+   "musteri": null,
+   "brut": 6,
+   "excel_satir": 117,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.38
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 300 X 190 X 585 MM",
+   "musteri": null,
+   "brut": 6.4,
+   "excel_satir": 118,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.79
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 390 X 160 X 585 MM",
+   "musteri": null,
+   "brut": 6.4,
+   "excel_satir": 119,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.75
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 400 X 205 X 385 MM",
+   "musteri": null,
+   "brut": 5.3,
+   "excel_satir": 120,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 4.58
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 400X205X560",
+   "musteri": null,
+   "brut": 6.8,
+   "excel_satir": 121,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 6.2
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU - 410X210X540",
+   "musteri": null,
+   "brut": 11,
+   "excel_satir": 122,
+   "recete": [
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 10.53
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "ALÜMİNYUM KUTU -380X210X450 AL KUTU",
+   "musteri": null,
+   "brut": 5.7,
+   "excel_satir": 123,
+   "recete": [
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.09
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 0.18
+    },
+    {
+     "malzeme": "AL BORU ÇAP25 t2",
+     "miktar": 0.07
+    }
+   ]
+  },
+  {
+   "ad": "PFLANZENTRÖGE - ALUMINIUM SAKSILIK - 1200 X 500 X 800 MM RAL 7006 - UG_1200x500x800_O",
+   "musteri": "ATRADI GMBH",
+   "brut": 53,
+   "excel_satir": 124,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 2.46
+    },
+    {
+     "malzeme": "AL LAMA 15x3",
+     "miktar": 0.35
+    },
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.067
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 4.94
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 12.84
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 33.65
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.35
+    },
+    {
+     "malzeme": "AL BORU ÇAP30 t5",
+     "miktar": 0.11
+    },
+    {
+     "malzeme": "AL BORU ÇAP115 t3",
+     "miktar": 0.14
+    }
+   ]
+  },
+  {
+   "ad": "PFLANZENTRÖGE - ALUMINIUM SAKSILIK - 1200 X 800 X 950 MM RAL 7006 - UG_1200x800x950_O",
+   "musteri": "ATRADI GMBH",
+   "brut": 69.5,
+   "excel_satir": 125,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 2.73
+    },
+    {
+     "malzeme": "AL LAMA 15x3",
+     "miktar": 0.39
+    },
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.067
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 5.71
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 20.44
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 42.23
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.35
+    },
+    {
+     "malzeme": "AL BORU ÇAP30 t5",
+     "miktar": 0.11
+    },
+    {
+     "malzeme": "AL BORU ÇAP115 t3",
+     "miktar": 0.14
+    }
+   ]
+  },
+  {
+   "ad": "PFLANZENTRÖGE - ALUMINIUM SAKSILIK - 3000 X 500 X 800 MM RAL 7006 - OG-1_3000x500x800_O",
+   "musteri": "ATRADI GMBH",
+   "brut": 129,
+   "excel_satir": 126,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 5.4
+    },
+    {
+     "malzeme": "AL LAMA 15x3",
+     "miktar": 0.79
+    },
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.067
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 12.02
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 31.72
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 72.37
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.35
+    },
+    {
+     "malzeme": "AL BORU ÇAP30 t5",
+     "miktar": 0.12
+    },
+    {
+     "malzeme": "AL BORU ÇAP115 t3",
+     "miktar": 0.14
+    }
+   ]
+  },
+  {
+   "ad": "PFLANZENTRÖGE - ALUMINIUM SAKSILIK - çap 1000 X 800 - OG-2_1000x800_R",
+   "musteri": "ATRADI GMBH",
+   "brut": 61,
+   "excel_satir": 127,
+   "recete": [
+    {
+     "malzeme": "AL PROFİL",
+     "miktar": 2.62
+    },
+    {
+     "malzeme": "AL LAMA 15x3",
+     "miktar": 0.37
+    },
+    {
+     "malzeme": "AL SAC 2mm",
+     "miktar": 0.068
+    },
+    {
+     "malzeme": "AL SAC 3mm",
+     "miktar": 6.22
+    },
+    {
+     "malzeme": "AL SAC 4mm",
+     "miktar": 21.4
+    },
+    {
+     "malzeme": "AL SAC 5mm",
+     "miktar": 34.62
+    },
+    {
+     "malzeme": "AL BORU ÇAP21 t5",
+     "miktar": 0.35
+    },
+    {
+     "malzeme": "AL BORU ÇAP30 t5",
+     "miktar": 0.11
+    },
+    {
+     "malzeme": "AL BORU ÇAP115 t3",
+     "miktar": 0.14
+    }
+   ]
+  },
+  {
+   "ad": "SP 128 -VAMED / STAHL PALETTEN - 800 X 1200 X 120 MM RAL5012 (S235 Palette)",
+   "musteri": "GESA TRANSPORTTECHNIK",
+   "brut": 21,
+   "excel_satir": 128,
+   "recete": [
+    {
+     "malzeme": "ST37 SAC 1.5mm",
+     "miktar": 20.18
+    },
+    {
+     "malzeme": "ST37 SAC 3mm",
+     "miktar": 0.312
+    }
+   ]
+  },
+  {
+   "ad": "VERTİKALRAHMEN - ÇERÇEVE PALETİ - 1200 X 800 MM FVZ.",
+   "musteri": "GH GERÜSTHANDEL GMBH & CO. KG",
+   "brut": 34,
+   "excel_satir": 129,
+   "recete": [
+    {
+     "malzeme": "ST37 PROFİL",
+     "miktar": 17.47
+    },
+    {
+     "malzeme": "ST37 SAC 6mm",
+     "miktar": 6.06
+    },
+    {
+     "malzeme": "ST37 SAC 8mm",
+     "miktar": 3.45
+    },
+    {
+     "malzeme": "ST37 BORU ÇAP38 t4",
+     "miktar": 10.78
+    },
+    {
+     "malzeme": "ST37 MİL ÇAP12",
+     "miktar": 0.178
+    }
+   ]
+  },
+  {
+   "ad": "BORU PALETİ -ROHRPALETTEN -880 X 1280 MM FVZ.",
+   "musteri": "GH GERÜSTHANDEL GMBH & CO. KG",
+   "brut": 33,
+   "excel_satir": 130,
+   "recete": [
+    {
+     "malzeme": "ST37 PROFİL",
+     "miktar": 8.44
+    },
+    {
+     "malzeme": "ST37 SAC 2mm",
+     "miktar": 2.96
+    },
+    {
+     "malzeme": "ST37 SAC 4mm",
+     "miktar": 0.212
+    },
+    {
+     "malzeme": "ST37 SAC 5mm",
+     "miktar": 3.6
+    },
+    {
+     "malzeme": "ST37 BORU ÇAP48 t3",
+     "miktar": 11.54
+    },
+    {
+     "malzeme": "ST37 BORU ÇAP60 t5",
+     "miktar": 5.57
+    },
+    {
+     "malzeme": "ST37 MİL ÇAP14",
+     "miktar": 1.75
+    }
+   ]
+  }
+ ]
+}
