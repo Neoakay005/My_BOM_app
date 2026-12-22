@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.5.1
+- Malzeme kartında aramalı CN kodu seçici: kodla (7606, 7208 53) ya da açıklamayla (sac, boru) arama; onay durumu ve emisyon değeri listede görünür; aranan 8 haneli kod yoksa "Yeni CN kodu" o kodla açılır.
+
 ## 0.5.0
 - **Gömülü emisyon:** CN kodlarına varsayılan, malzemelere tedarikçiye özel emisyon değeri (doğrudan / dolaylı, tCO₂e/t, kaynak). Ürüne tesis emisyonu (tCO₂e/t ürün). Ürün başına öncül + tesis emisyonu, SEE (tCO₂e/t), yıllık toplam; Raporlar'da **Emisyon** sekmesi.
 - **Fire:** malzeme ve ürün bazında %. Ürün firesi brüt ve net ağırlıktan tek tıkla hesaplanabilir. Tüketim ve emisyon brüt (fireli) miktar üzerinden.

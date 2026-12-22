@@ -245,6 +245,22 @@ class _MalzemeDialogState extends State<_MalzemeDialog> {
     return 'Boşsa CN kodundaki değer kullanılır';
   }
 
+  String get _cnMetni {
+    for (final c in _cnler) {
+      if (c.id == _cnId) return '${cnFmt(c.kod)}   ${c.aciklama}';
+    }
+    return '— CN atanmadı —';
+  }
+
+  Future<void> _cnSec() async {
+    final s = await cnSec(context, secili: _cnId);
+    if (s == null) return;
+    setState(() {
+      _cnler = Db.i.cnListe();
+      _cnId = s.id;
+    });
+  }
+
   Future<void> _yeniCn() async {
     final c = await cnDuzenle(context);
     if (c != null) {
@@ -336,19 +352,7 @@ class _MalzemeDialogState extends State<_MalzemeDialog> {
             ara,
             Row(children: [
               Expanded(
-                child: EtiketliSecim<int?>(
-                  etiket: 'CN kodu',
-                  value: _cnId,
-                  items: [
-                    const DropdownMenuItem<int?>(value: null, child: Text('— CN atanmadı —')),
-                    for (final c in _cnler)
-                      DropdownMenuItem<int?>(
-                        value: c.id,
-                        child: Text('${cnFmt(c.kod)}   ${c.aciklama}', overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                  onChanged: (v) => setState(() => _cnId = v),
-                ),
+                child: SecimAlani(etiket: 'CN kodu', metin: _cnMetni, onTap: _cnSec),
               ),
               IconButton(tooltip: 'Yeni CN kodu tanımla', onPressed: _yeniCn, icon: const Icon(Icons.add_circle_outline)),
             ]),
@@ -454,7 +458,7 @@ class _CnDialogState extends State<_CnDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(c == null ? 'Yeni CN kodu' : 'CN ${cnFmt(c!.kod)}'),
+        title: Text(c?.id == null ? 'Yeni CN kodu' : 'CN ${cnFmt(c!.kod)}'),
         content: SizedBox(
           width: 520,
           child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -491,7 +495,7 @@ class _CnDialogState extends State<_CnDialog> {
           ])),
         ),
         actions: [
-          if (c != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: kRenkHata))),
+          if (c?.id != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: kRenkHata))),
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
           FilledButton(onPressed: _kaydet, child: const Text('Kaydet')),
         ],
@@ -751,6 +755,107 @@ class _KaplamaDialogState extends State<_KaplamaDialog> {
         if (k != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: kRenkHata))),
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Vazgeç')),
         FilledButton(onPressed: _kaydet, child: const Text('Kaydet')),
+      ],
+    );
+  }
+}
+
+// ------------------------------------------------------------------ CN seçici (aramalı)
+/// Seçim sonucu. Dialog kapatılırsa null döner; "CN atanmadı" seçilirse id == null olur.
+class CnSecimi {
+  final int? id;
+  const CnSecimi(this.id);
+}
+
+Future<CnSecimi?> cnSec(BuildContext context, {int? secili}) =>
+    showDialog<CnSecimi>(context: context, builder: (_) => _CnSecDialog(secili: secili));
+
+class _CnSecDialog extends StatefulWidget {
+  final int? secili;
+  const _CnSecDialog({this.secili});
+  @override
+  State<_CnSecDialog> createState() => _CnSecDialogState();
+}
+
+class _CnSecDialogState extends State<_CnSecDialog> {
+  List<Cn> _hepsi = Db.i.cnListe();
+  String _ara = '';
+
+  /// Rakamlar koda (boşluksuz), kelimeler açıklamaya bakar. "7606 sac" ikisini birlikte arar.
+  List<Cn> get _liste {
+    final parcalar = _ara.toLowerCase().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    return _hepsi.where((c) {
+      final metin = '${c.kod} ${c.aciklama} ${c.efKaynak}'.toLowerCase();
+      return parcalar.every((p) => RegExp(r'^\d+$').hasMatch(p) ? c.kod.contains(p) || metin.contains(p) : metin.contains(p));
+    }).toList();
+  }
+
+  Future<void> _yeni() async {
+    final rakam = cnNormal(_ara);
+    final c = await cnDuzenle(context, c: rakam.length == 8 ? Cn(kod: rakam) : null);
+    if (!mounted) return;
+    if (c != null) {
+      Navigator.pop(context, CnSecimi(c.id));
+    } else {
+      setState(() => _hepsi = Db.i.cnListe());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Arama kutusuna boşluklu kod yazılırsa ("7606 12") rakamları birleştirerek de dene.
+    var liste = _liste;
+    final rakam = cnNormal(_ara);
+    if (liste.isEmpty && rakam.length >= 2 && rakam.length == _ara.replaceAll(' ', '').length) {
+      liste = _hepsi.where((c) => c.kod.startsWith(rakam)).toList();
+    }
+    final cs = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: const Text('CN kodu seç'),
+      content: SizedBox(
+        width: 640,
+        height: 500,
+        child: Column(children: [
+          TextField(
+            autofocus: true,
+            decoration: const InputDecoration(prefixIcon: Icon(Icons.search, size: 18), hintText: 'Kod ya da açıklama (ör. 7606, 7208 53, sac, boru)'),
+            onChanged: (v) => setState(() => _ara = v),
+            onSubmitted: (_) {
+              if (liste.length == 1) Navigator.pop(context, CnSecimi(liste.first.id));
+            },
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: ListView(children: [
+              if (_ara.trim().isEmpty)
+                ListTile(
+                  leading: Icon(Icons.block, size: 18, color: cs.onSurfaceVariant),
+                  title: Text('CN atanmadı', style: TextStyle(color: cs.onSurfaceVariant)),
+                  selected: widget.secili == null,
+                  onTap: () => Navigator.pop(context, const CnSecimi(null)),
+                ),
+              for (final c in liste)
+                ListTile(
+                  leading: Icon(c.onay ? Icons.verified : Icons.help_outline, size: 18, color: c.onay ? kRenkBasari : kRenkUyari),
+                  title: Text(cnFmt(c.kod), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text([
+                    c.aciklama,
+                    if (!c.kapsam) 'CBAM dışı',
+                    if (c.efD != null) 'doğrudan ${fmtK(c.efD)} tCO₂e/t',
+                    '${c.kullanim} malzeme',
+                  ].join(' · ')),
+                  selected: widget.secili == c.id,
+                  onTap: () => Navigator.pop(context, CnSecimi(c.id)),
+                ),
+              if (liste.isEmpty)
+                const Padding(padding: EdgeInsets.all(16), child: Text('Eşleşen kod yok. "Yeni CN kodu" ile ekleyebilirsin.')),
+            ]),
+          ),
+        ]),
+      ),
+      actions: [
+        TextButton.icon(onPressed: _yeni, icon: const Icon(Icons.add, size: 18), label: const Text('Yeni CN kodu')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
       ],
     );
   }
