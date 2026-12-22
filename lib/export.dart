@@ -40,7 +40,7 @@ void _sayfa(Excel x, String ad, List<_K> kolonlar, List<Satir> satirlar) {
 }
 
 /// Tüm veriyi ve seçili yılın raporlarını tek Excel dosyasına yazar. Dosya yolunu döndürür.
-Future<String> excelAktar(int yil) async {
+Future<String> excelAktar(int yil, {int? musteri, String musteriAdi = 'Tüm müşteriler'}) async {
   final db = Db.i;
   final x = Excel.createExcel();
   final ilk = 'Ürün-CN $yil';
@@ -49,38 +49,46 @@ Future<String> excelAktar(int yil) async {
     ('urun', 'Ürün'), ('musteri', 'Müşteri'), ('gtip', 'Ürün GTİP'), ('adet', 'Adet'),
     ('cn', 'CN kodu'), ('cn_aciklama', 'CN açıklama'), ('kapsam', 'CBAM kapsamı'), ('birim', 'Birim'),
     ('birim_miktar', 'Birim ürün miktarı'), ('toplam', 'Yıllık toplam'),
-  ], db.raporUrunCn(yil));
+  ], db.raporUrunCn(yil, musteri));
   x.setDefaultSheet(ilk);
   x.delete('Sheet1');
 
   _sayfa(x, 'CN Özeti $yil', const [
     ('cn', 'CN kodu'), ('aciklama', 'Açıklama'), ('kapsam', 'CBAM kapsamı'), ('onay', 'CN onaylı'),
     ('birim', 'Birim'), ('urun_sayisi', 'Ürün sayısı'), ('toplam', 'Yıllık toplam'), ('ton', 'Ton'),
-  ], db.raporCnOzet(yil));
+  ], db.raporCnOzet(yil, musteri));
 
   _sayfa(x, 'Müşteri-CN $yil', const [
     ('musteri', 'Müşteri'), ('cn', 'CN kodu'), ('aciklama', 'Açıklama'), ('birim', 'Birim'),
     ('toplam', 'Yıllık toplam'), ('ton', 'Ton'),
-  ], db.raporMusteriCn(yil));
+  ], db.raporMusteriCn(yil, musteri));
 
   _sayfa(x, 'Ürün-Malzeme $yil', const [
     ('urun', 'Ürün'), ('musteri', 'Müşteri'), ('adet', 'Adet'), ('malzeme', 'Malzeme'), ('grup', 'Grup'),
     ('cn', 'CN kodu'), ('birim', 'Birim'), ('birim_miktar', 'Birim ürün miktarı'), ('toplam', 'Yıllık toplam'),
     ('tedarikci', 'Tedarikçi'), ('mense', 'Menşe'),
-  ], db.raporUrunMalzeme(yil));
+  ], db.raporUrunMalzeme(yil, musteri));
 
   _sayfa(x, 'Kaplamalar $yil', const [
     ('urun', 'Ürün'), ('musteri', 'Müşteri'), ('adet', 'Adet'), ('tur', 'İşlem'), ('malzeme', 'Kaplama malzemesi'),
     ('renk', 'Renk / RAL'), ('kalinlik', 'Kalınlık'), ('uygulayan', 'Uygulayan'), ('kg_birim', 'kg / ürün'),
     ('kg_toplam', 'Yıllık kg'), ('m2_birim', 'm² / ürün'), ('m2_toplam', 'Yıllık m²'),
-  ], db.raporKaplama(yil));
+  ], db.raporKaplama(yil, musteri));
 
   _sayfa(x, 'Kaplama Özeti $yil', const [
     ('tur', 'İşlem'), ('malzeme', 'Kaplama malzemesi'), ('urun_sayisi', 'Ürün sayısı'), ('kg_toplam', 'Yıllık kg'),
     ('m2_toplam', 'Yıllık m²'),
-  ], db.raporKaplamaOzet(yil));
+  ], db.raporKaplamaOzet(yil, musteri));
 
-  _sayfa(x, 'Uyarılar $yil', const [('tur', 'Tür'), ('kayit', 'Kayıt'), ('detay', 'Detay')], db.uyarilar(yil));
+  _sayfa(x, 'Uyarılar $yil', const [('tur', 'Tür'), ('kayit', 'Kayıt'), ('detay', 'Detay')], db.uyarilar(yil, musteri));
+
+  final n = DateTime.now();
+  _sayfa(x, 'Bilgi', const [('alan', 'Alan'), ('deger', 'Değer')], [
+    {'alan': 'Yıl', 'deger': yil},
+    {'alan': 'Müşteri filtresi', 'deger': musteriAdi},
+    {'alan': 'Not', 'deger': 'Rapor sayfaları (yıl adlı olanlar) filtreye göre; diğer sayfalar tüm veridir.'},
+    {'alan': 'Oluşturma', 'deger': '${n.day}.${n.month}.${n.year} ${n.hour}:${n.minute.toString().padLeft(2, '0')}'},
+  ]);
 
   _sayfa(x, 'Reçeteler', const [
     ('urun', 'Ürün'), ('musteri', 'Müşteri'), ('brut', 'Brüt kg'), ('malzeme', 'Malzeme'), ('grup', 'Grup'),
@@ -124,7 +132,9 @@ Future<String> excelAktar(int yil) async {
 
   final bytes = x.encode();
   if (bytes == null) throw Exception('Excel dosyası oluşturulamadı.');
-  final yol = p.join(await db.ciktiKlasoru(), 'CBAM_BOM_${yil}_${zamanDamgasi()}.xlsx');
+  final ek = musteri == null ? '' : '_${musteriAdi.replaceAll(RegExp(r'[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]+'), '_').replaceAll(RegExp(r'^_+|_+$'), '')}';
+  final kisa = ek.length > 31 ? ek.substring(0, 31) : ek;
+  final yol = p.join(await db.ciktiKlasoru(), 'CBAM_BOM_$yil${kisa}_${zamanDamgasi()}.xlsx');
   await File(yol).writeAsBytes(bytes, flush: true);
   return yol;
 }

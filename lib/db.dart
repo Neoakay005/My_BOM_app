@@ -316,7 +316,7 @@ class Db {
   List<String> uygulayanlar() => _kapAyri('uygulayan', const ['Kendi tesis', 'Fason']);
   List<String> renkler() => _kapAyri('renk', const []);
 
-  List<Satir> raporKaplama(int yil) => q('''
+  List<Satir> raporKaplama(int yil, [int? musteri]) => q('''
       SELECT u.ad AS urun, COALESCE(mu.ad, '') AS musteri, COALESCE(s.adet, 0) AS adet,
              k.tur AS tur, k.malzeme AS malzeme, k.renk AS renk, k.kalinlik AS kalinlik, k.uygulayan AS uygulayan,
              k.miktar_kg AS kg_birim, k.miktar_kg * COALESCE(s.adet, 0) AS kg_toplam,
@@ -325,14 +325,16 @@ class Db {
       JOIN urunler u ON u.id = k.urun_id
       LEFT JOIN musteriler mu ON mu.id = u.musteri_id
       LEFT JOIN satislar s ON s.urun_id = u.id AND s.yil = ?
+      WHERE 1 = 1${_musteriKosulu(musteri)}
       ORDER BY u.ad COLLATE NOCASE, k.tur''', [yil]);
 
-  List<Satir> raporKaplamaOzet(int yil) => q('''
+  List<Satir> raporKaplamaOzet(int yil, [int? musteri]) => q('''
       SELECT k.tur AS tur, k.malzeme AS malzeme, COUNT(DISTINCT u.id) AS urun_sayisi,
              SUM(k.miktar_kg * s.adet) AS kg_toplam, SUM(k.alan_m2 * s.adet) AS m2_toplam
       FROM kaplamalar k
       JOIN urunler u ON u.id = k.urun_id
       JOIN satislar s ON s.urun_id = u.id AND s.yil = ?
+      WHERE 1 = 1${_musteriKosulu(musteri)}
       GROUP BY k.tur, k.malzeme
       ORDER BY k.tur, k.malzeme''', [yil]);
 
@@ -371,7 +373,7 @@ class Db {
 
   // ---------------------------------------------------------------- raporlar
   /// Ürün başına CN kırılımı: birim ürün tüketimi ve yıllık toplam.
-  List<Satir> raporUrunCn(int yil) => q('''
+  List<Satir> raporUrunCn(int yil, [int? musteri]) => q('''
       SELECT u.ad AS urun, COALESCE(mu.ad, '') AS musteri, u.gtip AS gtip, COALESCE(s.adet, 0) AS adet,
              COALESCE(c.kod, '') AS cn, COALESCE(c.aciklama, 'CN tanımsız') AS cn_aciklama,
              CASE WHEN c.cbam_kapsami = 1 THEN 'Evet' WHEN c.id IS NULL THEN '?' ELSE 'Hayır' END AS kapsam,
@@ -382,11 +384,12 @@ class Db {
       LEFT JOIN cn_kodlari c ON c.id = m.cn_id
       LEFT JOIN musteriler mu ON mu.id = u.musteri_id
       LEFT JOIN satislar s ON s.urun_id = u.id AND s.yil = ?
+      WHERE 1 = 1${_musteriKosulu(musteri)}
       GROUP BY u.id, c.id, m.birim
       ORDER BY u.ad COLLATE NOCASE, c.kod''', [yil]);
 
   /// Ürün başına malzeme kırılımı (en ayrıntılı seviye).
-  List<Satir> raporUrunMalzeme(int yil) => q('''
+  List<Satir> raporUrunMalzeme(int yil, [int? musteri]) => q('''
       SELECT u.ad AS urun, COALESCE(mu.ad, '') AS musteri, COALESCE(s.adet, 0) AS adet,
              m.ad AS malzeme, m.grup AS grup, COALESCE(c.kod, '') AS cn, m.birim AS birim,
              r.miktar AS birim_miktar, r.miktar * COALESCE(s.adet, 0) AS toplam,
@@ -397,9 +400,10 @@ class Db {
       LEFT JOIN cn_kodlari c ON c.id = m.cn_id
       LEFT JOIN musteriler mu ON mu.id = u.musteri_id
       LEFT JOIN satislar s ON s.urun_id = u.id AND s.yil = ?
+      WHERE 1 = 1${_musteriKosulu(musteri)}
       ORDER BY u.ad COLLATE NOCASE, m.grup, m.ad''', [yil]);
 
-  List<Satir> raporCnOzet(int yil) => q('''
+  List<Satir> raporCnOzet(int yil, [int? musteri]) => q('''
       SELECT COALESCE(c.kod, '') AS cn, COALESCE(c.aciklama, 'CN tanımsız') AS aciklama,
              CASE WHEN c.cbam_kapsami = 1 THEN 'Evet' WHEN c.id IS NULL THEN '?' ELSE 'Hayır' END AS kapsam,
              CASE WHEN c.onaylandi = 1 THEN 'Evet' ELSE 'Hayır' END AS onay,
@@ -410,10 +414,11 @@ class Db {
       JOIN malzemeler m ON m.id = r.malzeme_id
       LEFT JOIN cn_kodlari c ON c.id = m.cn_id
       JOIN satislar s ON s.urun_id = u.id AND s.yil = ?
+      WHERE 1 = 1${_musteriKosulu(musteri)}
       GROUP BY c.id, m.birim
       ORDER BY c.kod''', [yil]);
 
-  List<Satir> raporMusteriCn(int yil) => q('''
+  List<Satir> raporMusteriCn(int yil, [int? musteri]) => q('''
       SELECT COALESCE(mu.ad, '(müşteri yok)') AS musteri, COALESCE(c.kod, '') AS cn,
              COALESCE(c.aciklama, 'CN tanımsız') AS aciklama, m.birim AS birim,
              SUM(r.miktar * s.adet) AS toplam, SUM(r.miktar * s.adet) / 1000.0 AS ton
@@ -423,6 +428,7 @@ class Db {
       LEFT JOIN cn_kodlari c ON c.id = m.cn_id
       LEFT JOIN musteriler mu ON mu.id = u.musteri_id
       JOIN satislar s ON s.urun_id = u.id AND s.yil = ?
+      WHERE 1 = 1${_musteriKosulu(musteri)}
       GROUP BY mu.id, c.id, m.birim
       ORDER BY musteri, c.kod''', [yil]);
 
@@ -433,11 +439,18 @@ class Db {
       LEFT JOIN cn_kodlari c ON c.id = m.cn_id LEFT JOIN musteriler mu ON mu.id = u.musteri_id
       ORDER BY u.ad COLLATE NOCASE, m.grup, m.ad''');
 
-  List<Satir> uyarilar(int yil) {
+  /// Rapor filtresi: null = tüm müşteriler, -1 = müşterisi olmayan ürünler. (int, SQL'e güvenle eklenir.)
+  static String _musteriKosulu(int? musteri) =>
+      musteri == null ? '' : (musteri == -1 ? ' AND u.musteri_id IS NULL' : ' AND u.musteri_id = $musteri');
+
+  static bool musteriUyar(int? filtre, int? musteriId) =>
+      filtre == null || (filtre == -1 ? musteriId == null : musteriId == filtre);
+
+  List<Satir> uyarilar(int yil, [int? musteri]) {
     final sonuc = <Satir>[];
     void ekle(String tur, String kayit, String detay) => sonuc.add({'tur': tur, 'kayit': kayit, 'detay': detay});
 
-    final urunler = urunListe();
+    final urunler = urunListe().where((u) => musteriUyar(musteri, u.musteriId)).toList();
     final satis = {for (final r in satisListe(yil)) r['id'] as int: r['adet']};
     final tabanAd = <String, List<String>>{};
     for (final u in urunler) {

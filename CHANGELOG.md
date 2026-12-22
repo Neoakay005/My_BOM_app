@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.4.1
+- Raporlarda müşteri (firma) filtresi: tüm sekmeler ve Excel çıktısı filtreye göre; Excel'e 'Bilgi' sayfası, dosya adına müşteri adı.
+
 ## 0.4.0
 - Koyu tema: petrol mavisi degrade zemin, koyu kartlar, hap biçimli turkuaz düğmeler, sarı vurgu.
 - Tema seçimi sol menüden (koyu → açık → Windows ayarı); seçim veritabanında saklanır.

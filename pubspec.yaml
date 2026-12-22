@@ -1,7 +1,7 @@
 name: cbam_bom
 description: CBAM malzeme reçetesi (BOM) ve CN kodu bazında tüketim takibi
 publish_to: 'none'
-version: 0.4.0+4
+version: 0.4.1+5
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
