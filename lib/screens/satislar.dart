@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../db.dart';
 import '../util.dart';
 import '../widgets.dart';
+import '../theme.dart';
 
 class SatislarEkrani extends StatefulWidget {
   const SatislarEkrani({super.key});
@@ -207,9 +208,9 @@ class _AdetHucresiState extends State<_AdetHucresi> {
           hintText: '—',
           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           suffixIcon: _hata
-              ? const Tooltip(message: 'Sayı gir (ör. 120 veya 12,5)', child: Icon(Icons.error, size: 16, color: Colors.red))
+              ? const Tooltip(message: 'Sayı gir (ör. 120 veya 12,5)', child: Icon(Icons.error, size: 16, color: kRenkHata))
               : _kayitli
-                  ? const Tooltip(message: 'Kaydedildi', child: Icon(Icons.check_circle, size: 16, color: Colors.green))
+                  ? const Tooltip(message: 'Kaydedildi', child: Icon(Icons.check_circle, size: 16, color: kRenkBasari))
                   : null,
           suffixIconConstraints: const BoxConstraints(minWidth: 28, minHeight: 20),
         ),

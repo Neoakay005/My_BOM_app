@@ -117,6 +117,10 @@ class Db {
       _db.execute('CREATE INDEX IF NOT EXISTS ix_kaplama_urun ON kaplamalar(urun_id)');
       _db.execute('PRAGMA user_version = 2');
     }
+    if (surum < 3) {
+      _db.execute('CREATE TABLE IF NOT EXISTS ayarlar(anahtar TEXT PRIMARY KEY, deger TEXT NOT NULL)');
+      _db.execute('PRAGMA user_version = 3');
+    }
   }
 
   Future<void> _baslangicVerisiYukle() async {
@@ -152,6 +156,15 @@ class Db {
       }
     });
   }
+
+  // ---------------------------------------------------------------- ayarlar
+  String? ayar(String anahtar) {
+    final r = q('SELECT deger FROM ayarlar WHERE anahtar = ?', [anahtar]);
+    return r.isEmpty ? null : s(r.first['deger']);
+  }
+
+  void ayarYaz(String anahtar, String deger) => x(
+      'INSERT INTO ayarlar(anahtar, deger) VALUES (?,?) ON CONFLICT(anahtar) DO UPDATE SET deger = excluded.deger', [anahtar, deger]);
 
   // ---------------------------------------------------------------- CN
   List<Cn> cnListe() => q('''

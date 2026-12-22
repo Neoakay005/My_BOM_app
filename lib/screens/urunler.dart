@@ -5,6 +5,7 @@ import '../dialogs.dart';
 import '../models.dart';
 import '../util.dart';
 import '../widgets.dart';
+import '../theme.dart';
 
 class UrunlerEkrani extends StatefulWidget {
   const UrunlerEkrani({super.key});
@@ -125,7 +126,7 @@ class _UrunlerEkraniState extends State<UrunlerEkrani> {
             child: Row(children: [
               Text('${liste.length} ürün', style: t.bodySmall),
               const Spacer(),
-              if (uyari > 0) Etiket('$uyari uyarı', renk: Colors.orange.shade800),
+              if (uyari > 0) Etiket('$uyari uyarı', renk: kRenkUyari),
             ]),
           ),
           const Divider(),
@@ -141,7 +142,7 @@ class _UrunlerEkraniState extends State<UrunlerEkrani> {
                       final u = liste[i];
                       Widget? isaret;
                       if (u.satir == 0) {
-                        isaret = Tooltip(message: 'Reçete boş', child: Icon(Icons.warning_amber_rounded, size: 18, color: Colors.orange.shade700));
+                        isaret = Tooltip(message: 'Reçete boş', child: Icon(Icons.warning_amber_rounded, size: 18, color: kRenkUyari));
                       } else if (u.netBruttenBuyuk) {
                         isaret = Tooltip(message: 'Net ağırlık brütten büyük', child: Icon(Icons.error_outline, size: 18, color: cs.error));
                       }
@@ -397,7 +398,7 @@ class _UrunDetayState extends State<UrunDetay> {
               Text([u.musteriAd ?? 'Müşteri yok', if (u.gtip.isNotEmpty) 'GTİP ${u.gtip}'].join(' · '), style: t.bodySmall),
             ]),
           ),
-          if (_kirli) Padding(padding: const EdgeInsets.only(right: 8), child: Etiket('Kaydedilmedi', renk: Colors.orange.shade800)),
+          if (_kirli) Padding(padding: const EdgeInsets.only(right: 8), child: Etiket('Kaydedilmedi', renk: kRenkUyari)),
           Tooltip(
             message: 'Satış adetleri sayfasında bu ürüne git',
             child: OutlinedButton.icon(

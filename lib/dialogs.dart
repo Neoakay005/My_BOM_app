@@ -4,6 +4,7 @@ import 'db.dart';
 import 'models.dart';
 import 'util.dart';
 import 'widgets.dart';
+import 'theme.dart';
 
 String _hataMetni(Object e) {
   final m = e.toString();
@@ -14,7 +15,7 @@ String _hataMetni(Object e) {
 
 Widget _hataYazisi(String? hata) => hata == null
     ? const SizedBox.shrink()
-    : Padding(padding: const EdgeInsets.only(top: 8), child: Text(hata, style: const TextStyle(color: Colors.red)));
+    : Padding(padding: const EdgeInsets.only(top: 8), child: Text(hata, style: const TextStyle(color: kRenkHata)));
 
 // ------------------------------------------------------------------ basit
 Future<String?> metinSor(BuildContext context, String baslik, String etiket, {String baslangic = ''}) {
@@ -330,7 +331,7 @@ class _MalzemeDialogState extends State<_MalzemeDialog> {
       ),
       actions: [
         if (m != null && m!.kullanim == 0)
-          TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: Colors.red))),
+          TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: kRenkHata))),
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
         FilledButton(onPressed: _kaydet, child: const Text('Kaydet')),
       ],
@@ -407,7 +408,7 @@ class _CnDialogState extends State<_CnDialog> {
           ]),
         ),
         actions: [
-          if (c != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: Colors.red))),
+          if (c != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: kRenkHata))),
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
           FilledButton(onPressed: _kaydet, child: const Text('Kaydet')),
         ],
@@ -468,7 +469,7 @@ class _MusteriDialogState extends State<_MusteriDialog> {
           ]),
         ),
         actions: [
-          if (m != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: Colors.red))),
+          if (m != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: kRenkHata))),
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
           FilledButton(onPressed: _kaydet, child: const Text('Kaydet')),
         ],
@@ -672,7 +673,7 @@ class _KaplamaDialogState extends State<_KaplamaDialog> {
         ),
       ),
       actions: [
-        if (k != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: Colors.red))),
+        if (k != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: kRenkHata))),
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Vazgeç')),
         FilledButton(onPressed: _kaydet, child: const Text('Kaydet')),
       ],

@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 0.4.0
+- Koyu tema: petrol mavisi degrade zemin, koyu kartlar, hap biçimli turkuaz düğmeler, sarı vurgu.
+- Tema seçimi sol menüden (koyu → açık → Windows ayarı); seçim veritabanında saklanır.
+- Durum renkleri (uyarı, başarı, hata) iki temada da okunur tonlara alındı.
+
 ## 0.3.0
 - Satışlar ↔ Ürünler arası geçiş: satış satırından ürün sayfasına, ürün sayfasından satış satırına (vurgulu, imleç adet kutusunda).
 - Satış adetleri yazıldığı anda kaydediliyor (önceden sayfa değişince kayboluyordu).

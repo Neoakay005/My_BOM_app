@@ -5,6 +5,7 @@ import '../dialogs.dart';
 import '../models.dart';
 import '../util.dart';
 import '../widgets.dart';
+import '../theme.dart';
 
 class MalzemelerEkrani extends StatefulWidget {
   const MalzemelerEkrani({super.key});
@@ -81,9 +82,9 @@ class _MalzemelerEkraniState extends State<MalzemelerEkrani> {
                 Text(cnFmt(kod)),
                 const SizedBox(width: 4),
                 if (r['onay'] == true)
-                  const Tooltip(message: 'Onaylı', child: Icon(Icons.verified, size: 16, color: Colors.green))
+                  const Tooltip(message: 'Onaylı', child: Icon(Icons.verified, size: 16, color: kRenkBasari))
                 else
-                  const Tooltip(message: 'Öneri, kontrol edilmedi', child: Icon(Icons.help_outline, size: 16, color: Colors.orange)),
+                  const Tooltip(message: 'Öneri, kontrol edilmedi', child: Icon(Icons.help_outline, size: 16, color: kRenkUyari)),
               ]);
             }),
             const Kolon('kapsam', 'CBAM'),

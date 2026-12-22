@@ -14,6 +14,11 @@ import 'widgets.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Db.i.init();
+  temaModu.value = switch (Db.i.ayar('tema')) {
+    'acik' => ThemeMode.light,
+    'sistem' => ThemeMode.system,
+    _ => ThemeMode.dark,
+  };
   runApp(const CbamBomApp());
 }
 
@@ -21,11 +26,16 @@ class CbamBomApp extends StatelessWidget {
   const CbamBomApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'CBAM BOM',
-        debugShowCheckedModeBanner: false,
-        theme: uygulamaTemasi(),
-        home: const AnaKabuk(),
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+        valueListenable: temaModu,
+        builder: (_, mod, __) => MaterialApp(
+          title: 'CBAM BOM',
+          debugShowCheckedModeBanner: false,
+          theme: acikTema(),
+          darkTheme: koyuTema(),
+          themeMode: mod,
+          home: const AnaKabuk(),
+        ),
       );
 }
 
@@ -56,6 +66,20 @@ class _AnaKabukState extends State<AnaKabuk> {
     }
   }
 
+  void _temaDegistir() {
+    final sonraki = switch (temaModu.value) {
+      ThemeMode.dark => ThemeMode.light,
+      ThemeMode.light => ThemeMode.system,
+      ThemeMode.system => ThemeMode.dark,
+    };
+    temaModu.value = sonraki;
+    Db.i.ayarYaz('tema', switch (sonraki) {
+      ThemeMode.light => 'acik',
+      ThemeMode.system => 'sistem',
+      ThemeMode.dark => 'koyu',
+    });
+  }
+
   void _hakkinda() {
     showDialog<void>(
       context: context,
@@ -74,10 +98,13 @@ class _AnaKabukState extends State<AnaKabuk> {
     final cs = Theme.of(context).colorScheme;
     return ValueListenableBuilder<int>(
       valueListenable: aktifSayfa,
-      builder: (context, sayfa, _) => Scaffold(
+      builder: (context, sayfa, _) => DecoratedBox(
+        decoration: zeminDekorasyonu(context),
+        child: Scaffold(
+        backgroundColor: Colors.transparent,
         body: Row(children: [
           Container(
-            color: cs.surfaceContainerLow,
+            color: Theme.of(context).brightness == Brightness.dark ? Colors.black.withAlpha(40) : cs.surfaceContainerLow,
             child: Column(children: [
               Expanded(
                 child: NavigationRail(
@@ -106,6 +133,23 @@ class _AnaKabukState extends State<AnaKabuk> {
                   ],
                 ),
               ),
+              IconButton(
+                tooltip: switch (temaModu.value) {
+                  ThemeMode.dark => 'Tema: koyu (değiştir)',
+                  ThemeMode.light => 'Tema: açık (değiştir)',
+                  ThemeMode.system => 'Tema: Windows ayarına göre (değiştir)',
+                },
+                onPressed: _temaDegistir,
+                icon: Icon(
+                  switch (temaModu.value) {
+                    ThemeMode.dark => Icons.dark_mode_outlined,
+                    ThemeMode.light => Icons.light_mode_outlined,
+                    ThemeMode.system => Icons.brightness_auto_outlined,
+                  },
+                  size: 20,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
               IconButton(tooltip: 'Veritabanı yedeği al', onPressed: _yedekAl, icon: Icon(Icons.backup_outlined, size: 20, color: cs.onSurfaceVariant)),
               IconButton(tooltip: 'Veri konumu', onPressed: _hakkinda, icon: Icon(Icons.folder_outlined, size: 20, color: cs.onSurfaceVariant)),
               const SizedBox(height: 10),
@@ -114,6 +158,7 @@ class _AnaKabukState extends State<AnaKabuk> {
           const VerticalDivider(width: 1),
           Expanded(child: KeyedSubtree(key: ValueKey(sayfa), child: _sayfalar[sayfa].$4())),
         ]),
+        ),
       ),
     );
   }

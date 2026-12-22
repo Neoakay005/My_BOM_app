@@ -2,7 +2,7 @@
 
 **Ürün reçetelerinden CN kodu bazında malzeme tüketimi: CBAM raporlamasına hazır veri.**
 
-![sürüm](https://img.shields.io/badge/sürüm-0.3.0-34557A)
+![sürüm](https://img.shields.io/badge/sürüm-0.4.0-34557A)
 ![platform](https://img.shields.io/badge/platform-Windows-0078D6)
 ![flutter](https://img.shields.io/badge/Flutter-3.22%2B-02569B?logo=flutter)
 ![veritabanı](https://img.shields.io/badge/veritabanı-SQLite-003B57?logo=sqlite)
@@ -29,6 +29,7 @@ girdilerinin (öncül mallar) müşteri ve ürün bazında dökümünü verir. S
 | 📊 **Raporlar** | Ürün × CN, CN özeti (kg / ton), Müşteri × CN, Kaplamalar, Uyarılar. |
 | 📤 **Excel'e aktarım** | Tüm raporlar ve tüm ana veriler tek `.xlsx` dosyasında. |
 | ⚠️ **Uyarılar** | Net > brüt, boş reçete, eksik satış adedi, CN atanmamış malzeme, onaylanmamış CN kodu, olası tekrar ürünler. |
+| 🌙 **Koyu / açık tema** | Sol menüdeki düğmeyle koyu, açık ya da Windows ayarına göre. Seçim hatırlanır. |
 | 💾 **Yerel veritabanı** | Tek dosyalık SQLite. Sunucu ya da kurulum gerekmez. Tek tıkla yedek alınır. |
 
 ## Nasıl hesaplar?
@@ -115,6 +116,7 @@ Ayrıntılar için [CHANGELOG.md](CHANGELOG.md).
 
 | Sürüm | Öne çıkanlar |
 |---|---|
-| **0.3.0** | Satışlar ↔ Ürünler geçişi, anlık satış kaydı, aramalı müşteri seçici, kaplama modülü, yeni arayüz |
+| **0.4.0** | Koyu tema, tema seçici |
+| 0.3.0 | Satışlar ↔ Ürünler geçişi, anlık satış kaydı, aramalı müşteri seçici, kaplama modülü, yeni arayüz |
 | 0.2.0 | CN önerileri ve onayı, Excel'e tam aktarım, uyarılar |
 | 0.1.0 | İlk sürüm |
