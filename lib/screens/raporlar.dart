@@ -33,6 +33,20 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
     if (s != null) setState(() => _musteri = s.id);
   }
 
+  Future<void> _paket(int yil) async {
+    setState(() => _calisiyor = true);
+    try {
+      final yol = await musteriPaketi(yil, _musteri!);
+      if (!mounted) return;
+      bildir(context, 'Veri paketi kaydedildi: $yol');
+      await klasordeGoster(yol);
+    } catch (e) {
+      if (mounted) bildir(context, 'Veri paketi oluşturulamadı: $e');
+    } finally {
+      if (mounted) setState(() => _calisiyor = false);
+    }
+  }
+
   Future<void> _aktar(int yil) async {
     setState(() => _calisiyor = true);
     try {
@@ -54,7 +68,13 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
       builder: (context, yil, _) {
         final satisVar = Db.i.satisListe(yil).any((r) => r['adet'] != null);
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Baslik('Raporlar', alt: 'Reçete × yıllık satış adedi', sag: [
+          Baslik('Raporlar', alt: 'Reçete × yıllık satış adedi · brüt = net × (1 + fire)', sag: [
+            if (_musteri != null && _musteri != -1)
+              OutlinedButton.icon(
+                onPressed: _calisiyor ? null : () => _paket(yil),
+                icon: const Icon(Icons.inventory_outlined, size: 18),
+                label: const Text('Müşteri veri paketi'),
+              ),
             FilledButton.icon(
               onPressed: _calisiyor ? null : () => _aktar(yil),
               icon: _calisiyor
@@ -81,13 +101,14 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
                   ButtonSegment(value: 0, label: Text('Ürün × CN')),
                   ButtonSegment(value: 1, label: Text('CN özeti')),
                   ButtonSegment(value: 2, label: Text('Müşteri × CN')),
+                  ButtonSegment(value: 5, label: Text('Emisyon')),
                   ButtonSegment(value: 4, label: Text('Kaplamalar')),
                   ButtonSegment(value: 3, label: Text('Uyarılar')),
                 ],
                 selected: {_sekme},
                 onSelectionChanged: (s) => setState(() => _sekme = s.first),
               ),
-              if (_sekme == 0 || _sekme == 4)
+              if (_sekme == 0 || _sekme == 4 || _sekme == 5)
                 FilterChip(
                   label: const Text('Satışı olmayan ürünleri de göster'),
                   selected: _satissizlar,
@@ -121,16 +142,19 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
           Kolon('cn_aciklama', 'CN açıklama', genislik: 300),
           Kolon('kapsam', 'CBAM'),
           Kolon('birim', 'Birim'),
-          Kolon('birim_miktar', '1 ürün', sayi: true, ondalik: 3),
-          Kolon('toplam', 'Yıllık toplam', sayi: true),
+          Kolon('birim_miktar', '1 ürün net', sayi: true, ondalik: 3),
+          Kolon('birim_brut', '1 ürün brüt', sayi: true, ondalik: 3),
+          Kolon('toplam', 'Yıllık net', sayi: true),
+          Kolon('toplam_brut', 'Yıllık brüt', sayi: true),
         ], satirlar: r0);
       case 1:
         final r1 = Db.i.raporCnOzet(yil, _musteri);
-        final kapsamKg = r1.where((x) => x['kapsam'] == 'Evet' && x['birim'] == 'kg').fold<double>(0, (a, x) => a + d(x['toplam']));
+        final kapsamKg = r1.where((x) => x['kapsam'] == 'Evet' && x['birim'] == 'kg').fold<double>(0, (a, x) => a + d(x['toplam_brut']));
+        final emD = r1.fold<double>(0, (a, x) => a + d(x['em_d']));
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-            child: Text('CBAM kapsamındaki toplam: ${fmt(kapsamKg)} kg (${fmt(kapsamKg / 1000, 3)} ton)',
+            child: Text('CBAM kapsamındaki brüt tüketim: ${fmt(kapsamKg)} kg (${fmt(kapsamKg / 1000, 3)} ton) · doğrudan emisyon ${fmt(emD, 3)} tCO₂e',
                 style: Theme.of(context).textTheme.titleMedium),
           ),
           Expanded(
@@ -141,8 +165,11 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
               Kolon('onay', 'Onaylı'),
               Kolon('birim', 'Birim'),
               Kolon('urun_sayisi', 'Ürün sayısı', sayi: true, ondalik: 0),
-              Kolon('toplam', 'Yıllık toplam', sayi: true),
-              Kolon('ton', 'Ton', sayi: true, ondalik: 3),
+              Kolon('toplam', 'Yıllık net', sayi: true),
+              Kolon('toplam_brut', 'Yıllık brüt', sayi: true),
+              Kolon('ton', 'Brüt ton', sayi: true, ondalik: 3),
+              Kolon('em_d', 'Doğrudan tCO₂e', sayi: true, ondalik: 3),
+              Kolon('em_i', 'Dolaylı tCO₂e', sayi: true, ondalik: 3),
             ], satirlar: r1),
           ),
         ]);
@@ -152,9 +179,45 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
           Kolon('cn', 'CN kodu', bicim: cnFmt),
           Kolon('aciklama', 'Açıklama', genislik: 380),
           Kolon('birim', 'Birim'),
-          Kolon('toplam', 'Yıllık toplam', sayi: true),
-          Kolon('ton', 'Ton', sayi: true, ondalik: 3),
+          Kolon('toplam', 'Yıllık net', sayi: true),
+          Kolon('toplam_brut', 'Yıllık brüt', sayi: true),
+          Kolon('ton', 'Brüt ton', sayi: true, ondalik: 3),
+          Kolon('em_d', 'Doğrudan tCO₂e', sayi: true, ondalik: 3),
+          Kolon('em_i', 'Dolaylı tCO₂e', sayi: true, ondalik: 3),
         ], satirlar: Db.i.raporMusteriCn(yil, _musteri));
+      case 5:
+        var r5 = Db.i.raporEmisyon(yil, _musteri);
+        if (!_satissizlar) r5 = r5.where((x) => d(x['adet']) > 0).toList();
+        final yilD = r5.fold<double>(0, (a, x) => a + d(x['yil_d_t']));
+        final yilI = r5.fold<double>(0, (a, x) => a + d(x['yil_i_t']));
+        final eksik = r5.where((x) => d(x['eksik']) > 0).length;
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+            child: Text(
+              'Yıllık gömülü emisyon: doğrudan ${fmt(yilD, 3)} tCO₂e · dolaylı ${fmt(yilI, 3)} tCO₂e'
+              '${eksik > 0 ? '   ($eksik üründe eksik emisyon değeri var)' : ''}',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          Expanded(
+            child: Tablo(kolonlar: const [
+              Kolon('urun', 'Ürün', genislik: 300),
+              Kolon('musteri', 'Müşteri'),
+              Kolon('adet', 'Adet', sayi: true, ondalik: 0),
+              Kolon('net_kg', '1 ürün kg', sayi: true, ondalik: 3),
+              Kolon('brut_tuketim_kg', 'Brüt tüketim kg', sayi: true, ondalik: 3),
+              Kolon('oncul_d_kg', 'Öncül kgCO₂e', sayi: true),
+              Kolon('tesis_kg', 'Tesis kgCO₂e', sayi: true),
+              Kolon('toplam_d_kg', 'Doğrudan kgCO₂e / ürün', sayi: true),
+              Kolon('see_d', 'SEE doğrudan tCO₂e/t', sayi: true, ondalik: 3),
+              Kolon('see_i', 'SEE dolaylı tCO₂e/t', sayi: true, ondalik: 3),
+              Kolon('yil_d_t', 'Yıllık doğrudan tCO₂e', sayi: true, ondalik: 3),
+              Kolon('yil_i_t', 'Yıllık dolaylı tCO₂e', sayi: true, ondalik: 3),
+              Kolon('eksik', 'Eksik değer', sayi: true, ondalik: 0),
+            ], satirlar: r5),
+          ),
+        ]);
       case 4:
         final ozet = Db.i.raporKaplamaOzet(yil, _musteri);
         var r4 = Db.i.raporKaplama(yil, _musteri);

@@ -5,21 +5,28 @@ import 'export.dart';
 import 'screens/cn_kodlari.dart';
 import 'screens/malzemeler.dart';
 import 'screens/musteriler.dart';
+import 'screens/ozet.dart';
 import 'screens/raporlar.dart';
 import 'screens/satislar.dart';
 import 'screens/urunler.dart';
 import 'theme.dart';
+import 'veri_konumu.dart';
 import 'widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Db.i.init();
+  temaYukle();
+  runApp(const CbamBomApp());
+}
+
+/// Temayı açık veritabanındaki ayardan okur.
+void temaYukle() {
   temaModu.value = switch (Db.i.ayar('tema')) {
     'acik' => ThemeMode.light,
     'sistem' => ThemeMode.system,
     _ => ThemeMode.dark,
   };
-  runApp(const CbamBomApp());
 }
 
 class CbamBomApp extends StatelessWidget {
@@ -34,7 +41,11 @@ class CbamBomApp extends StatelessWidget {
           theme: acikTema(),
           darkTheme: koyuTema(),
           themeMode: mod,
-          home: const AnaKabuk(),
+          // Veritabanı değişince (başka dosya açma / taşıma) tüm ekranlar baştan kurulur.
+          home: ValueListenableBuilder<int>(
+            valueListenable: veriSurumu,
+            builder: (_, v, __) => AnaKabuk(key: ValueKey(v)),
+          ),
         ),
       );
 }
@@ -47,6 +58,7 @@ class AnaKabuk extends StatefulWidget {
 
 class _AnaKabukState extends State<AnaKabuk> {
   static final _sayfalar = <(IconData, IconData, String, Widget Function())>[
+    (Icons.space_dashboard_outlined, Icons.space_dashboard, 'Özet', () => const OzetEkrani()),
     (Icons.inventory_2_outlined, Icons.inventory_2, 'Ürünler', () => const UrunlerEkrani()),
     (Icons.category_outlined, Icons.category, 'Malzemeler', () => const MalzemelerEkrani()),
     (Icons.tag_outlined, Icons.tag, 'CN kodları', () => const CnKodlariEkrani()),
@@ -54,6 +66,19 @@ class _AnaKabukState extends State<AnaKabuk> {
     (Icons.edit_calendar_outlined, Icons.edit_calendar, 'Satışlar', () => const SatislarEkrani()),
     (Icons.insights_outlined, Icons.insights, 'Raporlar', () => const RaporlarEkrani()),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    final eski = Db.i.tasinanEskiYol;
+    if (eski != null) {
+      Db.i.tasinanEskiYol = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        bildir(context, 'Veritabanı sabit konuma kopyalandı: ${Db.i.yol}. Eski dosya yerinde duruyor.');
+      });
+    }
+  }
 
   Future<void> _yedekAl() async {
     try {
@@ -80,17 +105,13 @@ class _AnaKabukState extends State<AnaKabuk> {
     });
   }
 
-  void _hakkinda() {
-    showDialog<void>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Veri konumu'),
-        content: SelectableText('Veritabanı dosyası:\n${Db.i.yol}\n\n'
-            'Excel çıktıları ve yedekler: Belgeler\\CBAM_BOM klasörü.\n\n'
-            'Yedekten dönmek için uygulamayı kapat, yedek .db dosyasını yukarıdaki konuma "cbam_bom.db" adıyla kopyala.'),
-        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Kapat'))],
-      ),
-    );
+  Future<void> _veriKonumu() async {
+    final degisti = await veriKonumuGoster(context);
+    if (degisti) {
+      temaYukle();
+      aktifSayfa.value = 0;
+      veriSurumu.value++;
+    }
   }
 
   @override
@@ -110,7 +131,7 @@ class _AnaKabukState extends State<AnaKabuk> {
                 child: NavigationRail(
                   selectedIndex: sayfa,
                   onDestinationSelected: (i) {
-                    if (i == 0) urunMusteriFiltresi.value = null;
+                    if (i == kSayfaUrunler) urunMusteriFiltresi.value = null;
                     aktifSayfa.value = i;
                   },
                   leading: Padding(
@@ -151,7 +172,7 @@ class _AnaKabukState extends State<AnaKabuk> {
                 ),
               ),
               IconButton(tooltip: 'Veritabanı yedeği al', onPressed: _yedekAl, icon: Icon(Icons.backup_outlined, size: 20, color: cs.onSurfaceVariant)),
-              IconButton(tooltip: 'Veri konumu', onPressed: _hakkinda, icon: Icon(Icons.folder_outlined, size: 20, color: cs.onSurfaceVariant)),
+              IconButton(tooltip: 'Veri konumu', onPressed: _veriKonumu, icon: Icon(Icons.folder_outlined, size: 20, color: cs.onSurfaceVariant)),
               const SizedBox(height: 10),
             ]),
           ),

@@ -10,8 +10,12 @@ class Cn {
   bool onay;
   String notu;
   int kullanim;
+  double? efD; // tCO2e / t, doğrudan
+  double? efI; // tCO2e / t, dolaylı
+  String efKaynak;
 
-  Cn({this.id, required this.kod, this.aciklama = '', this.kapsam = true, this.onay = false, this.notu = '', this.kullanim = 0});
+  Cn({this.id, required this.kod, this.aciklama = '', this.kapsam = true, this.onay = false, this.notu = '', this.kullanim = 0,
+      this.efD, this.efI, this.efKaynak = ''});
 
   factory Cn.fromRow(Satir r) => Cn(
         id: r['id'] as int,
@@ -21,6 +25,9 @@ class Cn {
         onay: r['onaylandi'] == 1,
         notu: s(r['notu']),
         kullanim: (r['kullanim'] as int?) ?? 0,
+        efD: dN(r['ef_dogrudan']),
+        efI: dN(r['ef_dolayli']),
+        efKaynak: s(r['ef_kaynak']),
       );
 }
 
@@ -55,6 +62,20 @@ class Malzeme {
   String mense;
   String notu;
   int kullanim;
+  double? efD;
+  double? efI;
+  String efKaynak;
+  double? fire;
+  double? cnEfD;
+  double? cnEfI;
+  String cnEfKaynak;
+
+  /// Hesapta kullanılan değer: malzemede varsa o, yoksa CN kodundaki.
+  double? get efDEtkin => efD ?? cnEfD;
+  double? get efIEtkin => efI ?? cnEfI;
+  String get efKaynakEtkin => (efD != null || efI != null)
+      ? (efKaynak.isEmpty ? 'Malzeme kartı' : efKaynak)
+      : ((cnEfD != null || cnEfI != null) ? (cnEfKaynak.isEmpty ? 'CN kodu' : 'CN: $cnEfKaynak') : '');
 
   Malzeme({
     this.id,
@@ -71,6 +92,13 @@ class Malzeme {
     this.mense = '',
     this.notu = '',
     this.kullanim = 0,
+    this.efD,
+    this.efI,
+    this.efKaynak = '',
+    this.fire,
+    this.cnEfD,
+    this.cnEfI,
+    this.cnEfKaynak = '',
   });
 
   factory Malzeme.fromRow(Satir r) => Malzeme(
@@ -88,6 +116,13 @@ class Malzeme {
         mense: s(r['mense']),
         notu: s(r['notu']),
         kullanim: (r['kullanim'] as int?) ?? 0,
+        efD: dN(r['ef_dogrudan']),
+        efI: dN(r['ef_dolayli']),
+        efKaynak: s(r['ef_kaynak']),
+        fire: dN(r['fire']),
+        cnEfD: dN(r['cn_ef_dogrudan']),
+        cnEfI: dN(r['cn_ef_dolayli']),
+        cnEfKaynak: s(r['cn_ef_kaynak']),
       );
 }
 
@@ -102,8 +137,11 @@ class Urun {
   double netKg;
   int satir;
   String kaplama;
+  double? fire; // %, malzeme firesini ezer
+  double? tesisEf; // tCO2e / t ürün
 
-  Urun({this.id, required this.ad, this.musteriId, this.musteriAd, this.brut, this.gtip = '', this.notu = '', this.netKg = 0, this.satir = 0, this.kaplama = ''});
+  Urun({this.id, required this.ad, this.musteriId, this.musteriAd, this.brut, this.gtip = '', this.notu = '', this.netKg = 0, this.satir = 0, this.kaplama = '',
+      this.fire, this.tesisEf});
 
   bool get netBruttenBuyuk => brut != null && netKg > brut! + 0.0001;
 
@@ -118,6 +156,8 @@ class Urun {
         netKg: d(r['net_kg']),
         satir: (r['satir'] as int?) ?? 0,
         kaplama: s(r['kaplama']),
+        fire: dN(r['fire']),
+        tesisEf: dN(r['tesis_ef']),
       );
 }
 
@@ -130,8 +170,12 @@ class ReceteSatir {
   String? cnKod;
   String? cnAciklama;
   double miktar;
+  double? malzemeFire;
+  double? efD;
+  double? efI;
 
-  ReceteSatir({required this.id, required this.malzemeId, required this.malzemeAd, required this.grup, required this.birim, this.cnKod, this.cnAciklama, required this.miktar});
+  ReceteSatir({required this.id, required this.malzemeId, required this.malzemeAd, required this.grup, required this.birim, this.cnKod, this.cnAciklama, required this.miktar,
+      this.malzemeFire, this.efD, this.efI});
 
   factory ReceteSatir.fromRow(Satir r) => ReceteSatir(
         id: r['id'] as int,
@@ -142,6 +186,9 @@ class ReceteSatir {
         cnKod: r['cn_kod'] as String?,
         cnAciklama: r['cn_aciklama'] as String?,
         miktar: d(r['miktar']),
+        malzemeFire: dN(r['malzeme_fire']),
+        efD: dN(r['ef_d']),
+        efI: dN(r['ef_i']),
       );
 }
 

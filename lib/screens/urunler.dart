@@ -214,6 +214,10 @@ class _UrunDetayState extends State<UrunDetay> {
   final _brut = TextEditingController();
   final _gtip = TextEditingController();
   final _not = TextEditingController();
+  final _fire = TextEditingController();
+  final _tesisEf = TextEditingController();
+  List<Satir> _gecmis = [];
+  bool _gecmisAcik = false;
 
   @override
   void initState() {
@@ -228,10 +232,13 @@ class _UrunDetayState extends State<UrunDetay> {
       _satirlar = Db.i.recete(widget.urunId);
       _kaplamalar = Db.i.kaplamalar(widget.urunId);
       _satis = Db.i.satisAdet(widget.urunId, seciliYil.value);
+      _gecmis = Db.i.degisiklikler(urunId: widget.urunId, limit: 50);
       _musteriler = Db.i.musteriListe();
       if (u != null && alanlar) {
         _ad.text = u.ad;
         _brut.text = u.brut == null ? '' : fmtK(u.brut);
+        _fire.text = u.fire == null ? '' : fmtK(u.fire);
+        _tesisEf.text = u.tesisEf == null ? '' : fmtK(u.tesisEf);
         _gtip.text = u.gtip;
         _not.text = u.notu;
         _musteriId = u.musteriId;
@@ -256,15 +263,19 @@ class _UrunDetayState extends State<UrunDetay> {
       bildir(context, 'Ürün adı boş olamaz.');
       return;
     }
-    final brutMetin = _brut.text.trim();
-    final brut = brutMetin.isEmpty ? null : sayiOku(brutMetin);
-    if (brutMetin.isNotEmpty && brut == null) {
-      bildir(context, 'Brüt ağırlık sayı olmalı.');
+    final hatalar = <String>[];
+    final brut = sayiAlani(_brut, 'Brüt ağırlık', hatalar);
+    final fire = sayiAlani(_fire, 'Fire', hatalar);
+    final tesisEf = sayiAlani(_tesisEf, 'Tesis emisyonu', hatalar);
+    if (hatalar.isNotEmpty) {
+      bildir(context, hatalar.join(', '));
       return;
     }
     u
       ..ad = ad
       ..brut = brut
+      ..fire = fire
+      ..tesisEf = tesisEf
       ..gtip = _gtip.text.trim()
       ..notu = _not.text.trim()
       ..musteriId = _musteriId;
@@ -300,6 +311,19 @@ class _UrunDetayState extends State<UrunDetay> {
       _musteriler = Db.i.musteriListe();
       if (s.id != _musteriId) _kirli = true;
       _musteriId = s.id;
+    });
+  }
+
+  /// Ürün firesini brüt ve net ağırlıktan hesaplar: (brüt − net) / net × 100.
+  void _firiyiBruttenHesapla(double net) {
+    final brut = sayiOku(_brut.text);
+    if (brut == null || net <= 0 || brut < net) {
+      bildir(context, 'Hesap için brüt ağırlık net ağırlıktan büyük olmalı.');
+      return;
+    }
+    setState(() {
+      _fire.text = fmt((brut - net) / net * 100, 2).replaceAll(RegExp(r',?0+$'), '');
+      _kirli = true;
     });
   }
 
@@ -376,13 +400,38 @@ class _UrunDetayState extends State<UrunDetay> {
     final brut = sayiOku(_brut.text);
     final fazla = brut != null && net > brut + 0.0001;
 
+    // Fire ve emisyon (1 ürün). kg × tCO2e/t = kgCO2e.
+    final urunFire = sayiOku(_fire.text);
+    final tesisEf = sayiOku(_tesisEf.text);
+    double fireOf(ReceteSatir s) => urunFire ?? s.malzemeFire ?? 0;
+    double brutOf(ReceteSatir s) => s.miktar * (1 + fireOf(s) / 100);
+    var brutTuketim = 0.0, emD = 0.0, emI = 0.0;
+    var efEksik = 0;
     final cnToplam = <String, double>{};
+    final cnBrut = <String, double>{};
+    final cnEm = <String, double?>{};
     final cnAciklama = <String, String>{};
     for (final s in _satirlar) {
       final k = '${s.cnKod ?? ''}|${s.birim}';
+      final b = brutOf(s);
       cnToplam[k] = (cnToplam[k] ?? 0) + s.miktar;
+      cnBrut[k] = (cnBrut[k] ?? 0) + b;
       cnAciklama[k] = s.cnAciklama ?? 'CN tanımsız';
+      if (s.birim == 'kg') {
+        brutTuketim += b;
+        if (s.efD != null) {
+          emD += b * s.efD!;
+          cnEm[k] = (cnEm[k] ?? 0) + b * s.efD!;
+        } else {
+          efEksik++;
+          cnEm.putIfAbsent(k, () => null);
+        }
+        if (s.efI != null) emI += b * s.efI!;
+      }
     }
+    final tesisEm = tesisEf == null ? 0.0 : net * tesisEf;
+    final toplamEm = emD + tesisEm;
+    final see = net > 0 ? toplamEm / net : null;
     final kaplamaKg = _kaplamalar.fold<double>(0, (a, k) => a + (k.miktarKg ?? 0));
     final cnSayisi = _satirlar.map((s) => s.cnKod).whereType<String>().toSet().length;
 
@@ -441,7 +490,17 @@ class _UrunDetayState extends State<UrunDetay> {
               Gosterge('Malzeme', '${_satirlar.length} kalem'),
               Gosterge('CN kodu', '$cnSayisi farklı'),
               if (kaplamaKg > 0) Gosterge('Kaplama malzemesi', '${fmtK(kaplamaKg)} kg'),
+              if (brutTuketim > net + 0.0001) Gosterge('Brüt tüketim (fireli)', '${fmt(brutTuketim)} kg'),
+              Gosterge('Gömülü emisyon (doğrudan)', '${fmt(toplamEm)} kgCO₂e', uyari: efEksik > 0),
+              Gosterge('SEE doğrudan', see == null ? '—' : '${fmt(see, 3)} tCO₂e/t'),
+              if (emI > 0) Gosterge('Dolaylı', '${fmt(emI)} kgCO₂e'),
             ]),
+            if (efEksik > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text('$efEksik malzemede emisyon değeri yok, toplam eksik hesaplanıyor. Malzeme kartına ya da CN koduna değer gir.',
+                    style: t.bodySmall?.copyWith(color: kRenkUyari)),
+              ),
             if (fazla)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -468,7 +527,32 @@ class _UrunDetayState extends State<UrunDetay> {
                     }),
                   ),
                   SizedBox(width: 180, child: metinAlani(_gtip, 'GTİP (ürün)', onChanged: _alanDegisti)),
+                  SizedBox(
+                    width: 190,
+                    child: Row(children: [
+                      Expanded(
+                        child: metinAlani(_fire, 'Fire (ürün)', sonEk: '%', onChanged: (v) {
+                          _alanDegisti();
+                          setState(() {});
+                        }),
+                      ),
+                      IconButton(
+                        tooltip: 'Brüt ve net ağırlıktan hesapla',
+                        onPressed: () => _firiyiBruttenHesapla(net),
+                        icon: const Icon(Icons.calculate_outlined, size: 18),
+                      ),
+                    ]),
+                  ),
+                  SizedBox(
+                    width: 210,
+                    child: metinAlani(_tesisEf, 'Tesis emisyonu', sonEk: 'tCO₂e/t', onChanged: (v) {
+                      _alanDegisti();
+                      setState(() {});
+                    }),
+                  ),
                   SizedBox(width: 620, child: metinAlani(_not, 'Not', onChanged: _alanDegisti)),
+                  Text('Fire boşsa malzeme kartındaki fire kullanılır. Tesis emisyonu: kendi tesisindeki doğrudan emisyon, ton ürün başına.',
+                      style: t.bodySmall),
                 ]),
               ),
             ),
@@ -488,12 +572,15 @@ class _UrunDetayState extends State<UrunDetay> {
                         2: FixedColumnWidth(120),
                         3: FixedColumnWidth(100),
                         4: FixedColumnWidth(56),
-                        5: FixedColumnWidth(80),
+                        5: FixedColumnWidth(64),
+                        6: FixedColumnWidth(80),
                       },
                       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                       children: [
-                        _satir([_bas('Malzeme'), _bas('Grup'), _bas('CN kodu'), _bas('Miktar', sag: true), _bas('Birim'), const SizedBox()],
-                            baslik: true),
+                        _satir([
+                          _bas('Malzeme'), _bas('Grup'), _bas('CN kodu'), _bas('Miktar', sag: true), _bas('Birim'),
+                          _bas('Fire %', sag: true), const SizedBox(),
+                        ], baslik: true),
                         for (final s in _satirlar)
                           _satir([
                             InkWell(
@@ -509,6 +596,7 @@ class _UrunDetayState extends State<UrunDetay> {
                               child: Text(fmtK(s.miktar), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600)),
                             ),
                             Text(s.birim, style: t.bodySmall),
+                            Text(s.birim == 'kg' && fireOf(s) > 0 ? fmtK(fireOf(s)) : '—', textAlign: TextAlign.right, style: t.bodySmall),
                             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                               _kucukDugme(Icons.edit_outlined, 'Miktarı düzenle', () => _miktarDuzenle(s)),
                               _kucukDugme(Icons.close, 'Reçeteden çıkar', () => _satirSil(s)),
@@ -574,21 +662,76 @@ class _UrunDetayState extends State<UrunDetay> {
               Kart(
                 baslik: 'CN kırılımı · 1 ürün',
                 child: Table(
-                  columnWidths: const {0: FixedColumnWidth(120), 1: FlexColumnWidth(), 2: FixedColumnWidth(100), 3: FixedColumnWidth(56)},
+                  columnWidths: const {
+                    0: FixedColumnWidth(110),
+                    1: FlexColumnWidth(),
+                    2: FixedColumnWidth(90),
+                    3: FixedColumnWidth(90),
+                    4: FixedColumnWidth(50),
+                    5: FixedColumnWidth(120),
+                  },
                   defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                   children: [
-                    _satir([_bas('CN kodu'), _bas('Açıklama'), _bas('Miktar', sag: true), _bas('Birim')], baslik: true),
+                    _satir([
+                      _bas('CN kodu'), _bas('Açıklama'), _bas('Net', sag: true), _bas('Brüt', sag: true), _bas('Birim'),
+                      _bas('Emisyon kgCO₂e', sag: true),
+                    ], baslik: true),
                     for (final e in cnToplam.entries)
                       _satir([
                         Text(e.key.split('|').first.isEmpty ? '—' : cnFmt(e.key.split('|').first)),
                         Text(cnAciklama[e.key] ?? '', overflow: TextOverflow.ellipsis),
-                        Text(fmtK(e.value), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(fmtK(e.value), textAlign: TextAlign.right),
+                        Text(fmtK(cnBrut[e.key]), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600)),
                         Text(e.key.split('|').last, style: t.bodySmall),
+                        Text(
+                          e.key.endsWith('|kg') ? (cnEm[e.key] == null ? 'değer yok' : fmt(cnEm[e.key], 2)) : '—',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(color: e.key.endsWith('|kg') && cnEm[e.key] == null ? kRenkUyari : null),
+                        ),
                       ]),
                   ],
                 ),
               ),
             ],
+            const SizedBox(height: 14),
+            Kart(
+              baslik: 'Değişiklik geçmişi',
+              sag: [
+                TextButton.icon(
+                  onPressed: () => setState(() => _gecmisAcik = !_gecmisAcik),
+                  icon: Icon(_gecmisAcik ? Icons.expand_less : Icons.expand_more, size: 18),
+                  label: Text(_gecmisAcik ? 'Gizle' : 'Göster (${_gecmis.length})'),
+                ),
+              ],
+              child: !_gecmisAcik
+                  ? const SizedBox.shrink()
+                  : _gecmis.isEmpty
+                      ? Padding(padding: const EdgeInsets.all(12), child: Text('Henüz kayıt yok.', style: t.bodySmall))
+                      : Table(
+                          columnWidths: const {
+                            0: FixedColumnWidth(130),
+                            1: FixedColumnWidth(110),
+                            2: FlexColumnWidth(1.4),
+                            3: FixedColumnWidth(110),
+                            4: FlexColumnWidth(1.2),
+                          },
+                          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                          children: [
+                            _satir([_bas('Zaman'), _bas('Kullanıcı'), _bas('Konu'), _bas('İşlem'), _bas('Eski → yeni')], baslik: true),
+                            for (final g in _gecmis)
+                              _satir([
+                                Text(s(g['zaman']).substring(0, 16), style: t.bodySmall),
+                                Text(s(g['kullanici']), style: t.bodySmall),
+                                Text(s(g['konu'])),
+                                Text(s(g['islem']), style: t.bodySmall),
+                                Text([
+                                  if (s(g['eski']).isNotEmpty) s(g['eski']),
+                                  if (s(g['yeni']).isNotEmpty) s(g['yeni']),
+                                ].join('  →  ')),
+                              ]),
+                          ],
+                        ),
+            ),
           ]),
         ),
       ),

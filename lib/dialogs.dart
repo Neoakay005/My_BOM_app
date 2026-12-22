@@ -17,6 +17,19 @@ Widget _hataYazisi(String? hata) => hata == null
     ? const SizedBox.shrink()
     : Padding(padding: const EdgeInsets.only(top: 8), child: Text(hata, style: const TextStyle(color: kRenkHata)));
 
+/// Boşsa null; doluysa sayı olmalı (değilse [hatalar]a eklenir).
+double? sayiAlani(TextEditingController c, String ad, List<String> hatalar) {
+  final t = c.text.trim();
+  if (t.isEmpty) return null;
+  final v = sayiOku(t);
+  if (v == null || v < 0) hatalar.add('$ad sayı olmalı');
+  return v;
+}
+
+String _sayiMetni(double? v) => v == null ? '' : fmtK(v);
+
+const efKaynaklari = ['Tedarikçi beyanı (gerçek veri)', 'AB varsayılan değer', 'Tahmini'];
+
 // ------------------------------------------------------------------ basit
 Future<String?> metinSor(BuildContext context, String baslik, String etiket, {String baslangic = ''}) {
   final c = TextEditingController(text: baslangic);
@@ -212,10 +225,25 @@ class _MalzemeDialogState extends State<_MalzemeDialog> {
   late final _ted = TextEditingController(text: m?.tedarikci ?? '');
   late final _mense = TextEditingController(text: m?.mense ?? '');
   late final _not = TextEditingController(text: m?.notu ?? '');
+  late final _fire = TextEditingController(text: _sayiMetni(m?.fire));
+  late final _efD = TextEditingController(text: _sayiMetni(m?.efD));
+  late final _efI = TextEditingController(text: _sayiMetni(m?.efI));
+  late final _efKaynak = TextEditingController(text: m?.efKaynak ?? '');
   late String _birim = m?.birim ?? 'kg';
   late int? _cnId = m?.cnId;
   List<Cn> _cnler = Db.i.cnListe();
   String? _hata;
+
+  /// Alan boş bırakılırsa kullanılacak CN değerini gösterir.
+  String _cnYardim(bool dogrudan) {
+    for (final c in _cnler) {
+      if (c.id == _cnId) {
+        final v = dogrudan ? c.efD : c.efI;
+        return v == null ? 'Boşsa CN kodundaki değer (girilmemiş)' : 'Boşsa CN kodundaki değer: ${fmtK(v)}';
+      }
+    }
+    return 'Boşsa CN kodundaki değer kullanılır';
+  }
 
   Future<void> _yeniCn() async {
     final c = await cnDuzenle(context);
@@ -233,9 +261,21 @@ class _MalzemeDialogState extends State<_MalzemeDialog> {
       setState(() => _hata = 'Malzeme adı boş olamaz.');
       return;
     }
+    final hatalar = <String>[];
+    final fire = sayiAlani(_fire, 'Fire', hatalar);
+    final efD = sayiAlani(_efD, 'Doğrudan emisyon', hatalar);
+    final efI = sayiAlani(_efI, 'Dolaylı emisyon', hatalar);
+    if (hatalar.isNotEmpty) {
+      setState(() => _hata = hatalar.join(', '));
+      return;
+    }
     final yeni = Malzeme(
       id: m?.id,
       ad: ad,
+      fire: fire,
+      efD: efD,
+      efI: efI,
+      efKaynak: _efKaynak.text.trim(),
       grup: _grup.text.trim(),
       form: _form.text.trim(),
       olcu: _olcu.text.trim(),
@@ -317,6 +357,18 @@ class _MalzemeDialogState extends State<_MalzemeDialog> {
               SecenekliMetin(controller: _ted, etiket: 'Tedarikçi', secenekler: Db.i.tedarikciler()),
               SecenekliMetin(controller: _mense, etiket: 'Menşe ülke', secenekler: Db.i.menseler()),
             ),
+            const SizedBox(height: 18),
+            Text('Fire ve emisyon', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 10),
+            yan(
+              metinAlani(_fire, 'Fire', sonEk: '%', yardim: 'Boşsa 0. Üründe fire girilirse o geçerli.'),
+              SecenekliMetin(controller: _efKaynak, etiket: 'Emisyon değerinin kaynağı', secenekler: efKaynaklari),
+            ),
+            ara,
+            yan(
+              metinAlani(_efD, 'Doğrudan emisyon', sonEk: 'tCO₂e/t', yardim: _cnYardim(true)),
+              metinAlani(_efI, 'Dolaylı emisyon', sonEk: 'tCO₂e/t', yardim: _cnYardim(false)),
+            ),
             ara,
             metinAlani(_not, 'Not', satir: 3),
             if (m != null && m!.kullanim > 0)
@@ -356,6 +408,9 @@ class _CnDialogState extends State<_CnDialog> {
   late final _not = TextEditingController(text: c?.notu ?? '');
   late bool _kapsam = c?.kapsam ?? true;
   late bool _onay = c?.onay ?? false;
+  late final _efD = TextEditingController(text: _sayiMetni(c?.efD));
+  late final _efI = TextEditingController(text: _sayiMetni(c?.efI));
+  late final _efKaynak = TextEditingController(text: c?.efKaynak ?? '');
   String? _hata;
 
   void _kaydet() {
@@ -364,7 +419,24 @@ class _CnDialogState extends State<_CnDialog> {
       setState(() => _hata = 'CN kodu 8 haneli olmalı (ör. 7606 12 93).');
       return;
     }
-    final yeni = Cn(id: c?.id, kod: kod, aciklama: _acik.text.trim(), kapsam: _kapsam, onay: _onay, notu: _not.text.trim());
+    final hatalar = <String>[];
+    final efD = sayiAlani(_efD, 'Doğrudan emisyon', hatalar);
+    final efI = sayiAlani(_efI, 'Dolaylı emisyon', hatalar);
+    if (hatalar.isNotEmpty) {
+      setState(() => _hata = hatalar.join(', '));
+      return;
+    }
+    final yeni = Cn(
+      id: c?.id,
+      kod: kod,
+      aciklama: _acik.text.trim(),
+      kapsam: _kapsam,
+      onay: _onay,
+      notu: _not.text.trim(),
+      efD: efD,
+      efI: efI,
+      efKaynak: _efKaynak.text.trim(),
+    );
     try {
       yeni.id = Db.i.cnKaydet(yeni);
       Navigator.pop(context, yeni);
@@ -385,7 +457,7 @@ class _CnDialogState extends State<_CnDialog> {
         title: Text(c == null ? 'Yeni CN kodu' : 'CN ${cnFmt(c!.kod)}'),
         content: SizedBox(
           width: 520,
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             const SizedBox(height: 4),
             metinAlani(_kod, 'CN kodu (8 hane) *', yardim: 'Boşluklu ya da boşluksuz yazabilirsin'),
             const SizedBox(height: 12),
@@ -403,9 +475,20 @@ class _CnDialogState extends State<_CnDialog> {
               value: _onay,
               onChanged: (v) => setState(() => _onay = v),
             ),
+            const SizedBox(height: 8),
+            Text('Varsayılan emisyon değeri (bu CN kodundaki tüm malzemeler için)', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: metinAlani(_efD, 'Doğrudan', sonEk: 'tCO₂e/t')),
+              const SizedBox(width: 12),
+              Expanded(child: metinAlani(_efI, 'Dolaylı', sonEk: 'tCO₂e/t')),
+            ]),
+            const SizedBox(height: 12),
+            SecenekliMetin(controller: _efKaynak, etiket: 'Kaynak', secenekler: efKaynaklari),
+            const SizedBox(height: 12),
             metinAlani(_not, 'Not', satir: 2),
             _hataYazisi(_hata),
-          ]),
+          ])),
         ),
         actions: [
           if (c != null) TextButton(onPressed: _sil, child: const Text('Sil', style: TextStyle(color: kRenkHata))),
@@ -597,14 +680,6 @@ class _KaplamaDialogState extends State<_KaplamaDialog> {
   late final _not = TextEditingController(text: k?.notu ?? '');
   String? _hata;
 
-  double? _sayi(TextEditingController c, String ad, List<String> hatalar) {
-    final t = c.text.trim();
-    if (t.isEmpty) return null;
-    final v = sayiOku(t);
-    if (v == null || v < 0) hatalar.add('$ad sayı olmalı');
-    return v;
-  }
-
   void _kaydet() {
     final tur = _tur.text.trim();
     if (tur.isEmpty) {
@@ -612,8 +687,8 @@ class _KaplamaDialogState extends State<_KaplamaDialog> {
       return;
     }
     final hatalar = <String>[];
-    final kg = _sayi(_kg, 'Miktar', hatalar);
-    final m2 = _sayi(_m2, 'Yüzey alanı', hatalar);
+    final kg = sayiAlani(_kg, 'Miktar', hatalar);
+    final m2 = sayiAlani(_m2, 'Yüzey alanı', hatalar);
     if (hatalar.isNotEmpty) {
       setState(() => _hata = hatalar.join(', '));
       return;

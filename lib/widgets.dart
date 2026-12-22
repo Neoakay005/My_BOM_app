@@ -8,8 +8,15 @@ import 'util.dart';
 /// Rapor ve satış ekranlarında ortak seçili yıl.
 final ValueNotifier<int> seciliYil = ValueNotifier<int>(DateTime.now().year);
 
-/// Sol menüde açık sayfa (0 = Ürünler).
+/// Sol menüde açık sayfa (0 = Özet).
 final ValueNotifier<int> aktifSayfa = ValueNotifier<int>(0);
+
+/// Sol menü sırası (main.dart'taki listeyle aynı olmalı).
+const kSayfaUrunler = 1;
+const kSayfaSatislar = 5;
+
+/// Veritabanı dosyası değişince artırılır; tüm ekranlar yeniden kurulur.
+final ValueNotifier<int> veriSurumu = ValueNotifier<int>(0);
 
 /// Ürünler ekranının müşteri filtresi: null = tümü, -1 = müşterisi olmayanlar.
 final ValueNotifier<int?> urunMusteriFiltresi = ValueNotifier<int?>(null);
@@ -24,19 +31,19 @@ final ValueNotifier<int?> satistaOdak = ValueNotifier<int?>(null);
 void urunSayfasinaGit(int urunId) {
   urunMusteriFiltresi.value = null;
   acilacakUrun.value = urunId;
-  aktifSayfa.value = 0;
+  aktifSayfa.value = kSayfaUrunler;
 }
 
 /// Satış adetleri ekranını verilen ürün vurgulu açar.
 void satislaraGit(int urunId) {
   satistaOdak.value = urunId;
-  aktifSayfa.value = 4;
+  aktifSayfa.value = kSayfaSatislar;
 }
 
 /// Ürünler ekranını verilen müşteriye filtreli açar.
 void urunlereGit(int? musteriId) {
   urunMusteriFiltresi.value = musteriId;
-  aktifSayfa.value = 0;
+  aktifSayfa.value = kSayfaUrunler;
 }
 
 // ------------------------------------------------------------------ küçük yardımcılar

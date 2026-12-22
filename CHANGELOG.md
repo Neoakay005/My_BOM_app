@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## 0.5.0
+- **Gömülü emisyon:** CN kodlarına varsayılan, malzemelere tedarikçiye özel emisyon değeri (doğrudan / dolaylı, tCO₂e/t, kaynak). Ürüne tesis emisyonu (tCO₂e/t ürün). Ürün başına öncül + tesis emisyonu, SEE (tCO₂e/t), yıllık toplam; Raporlar'da **Emisyon** sekmesi.
+- **Fire:** malzeme ve ürün bazında %. Ürün firesi brüt ve net ağırlıktan tek tıkla hesaplanabilir. Tüketim ve emisyon brüt (fireli) miktar üzerinden.
+- **Müşteri veri paketi:** tek müşteri için Excel (Özet, Ürünler, CN tüketimi, Öncül tüketimi). Müşteriler ekranından ve filtreli Raporlar'dan.
+- **Değişiklik geçmişi:** reçete, ürün bilgileri ve kaplamalardaki her değişiklik (zaman, Windows kullanıcısı, eski → yeni). Ürün sayfasında ve Excel'de.
+- **Özet panosu:** yıllık tonaj, CBAM kapsamı halka grafiği, en büyük 5 CN kodu, müşteriler, emisyon ve emisyon verisi kapsaması.
+- **Veritabanı konumu:** sabit klasör (%APPDATA%\CBAM_BOM); eski konumdaki veritabanı ilk açılışta otomatik kopyalanır. Başka veritabanı açma, başka klasöre taşıma, varsayılana dönme.
+- Uyarılar'a "Emisyon değeri yok" eklendi.
+
 ## 0.4.1
 - Raporlarda müşteri (firma) filtresi: tüm sekmeler ve Excel çıktısı filtreye göre; Excel'e 'Bilgi' sayfası, dosya adına müşteri adı.
 
