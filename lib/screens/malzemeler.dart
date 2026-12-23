@@ -26,6 +26,18 @@ class _MalzemelerEkraniState extends State<MalzemelerEkrani> {
     _yukle();
   }
 
+  Future<void> _kopyala(Malzeme m) async {
+    final yeni = await malzemeDuzenle(context, m: m, kopya: true);
+    _yukle();
+    if (yeni != null && mounted) bildir(context, '"${yeni.ad}" oluşturuldu.');
+  }
+
+  Future<void> _sil(Malzeme m) async {
+    final silindi = await malzemeSilAkisi(context, m);
+    _yukle();
+    if (silindi && mounted) bildir(context, '"${m.ad}" silindi.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final parcalar = _ara.toLowerCase().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
@@ -39,7 +51,7 @@ class _MalzemelerEkraniState extends State<MalzemelerEkrani> {
     final byId = {for (final m in _hepsi) m.id: m};
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Baslik('Malzemeler', alt: 'Satıra tıklayınca malzeme kartı (CN, tedarikçi, menşe) açılır.', sag: [
+      Baslik('Malzemeler', alt: 'Satıra tıklayınca malzeme kartı görüntülenir; değiştirmek için kartta Düzenle\'ye bas. Sağdaki simgelerle kopyala / sil.', sag: [
         FilledButton.icon(onPressed: () => _duzenle(), icon: const Icon(Icons.add, size: 18), label: const Text('Yeni malzeme')),
       ]),
       Padding(
@@ -96,6 +108,22 @@ class _MalzemelerEkraniState extends State<MalzemelerEkrani> {
             const Kolon('ef_kaynak', 'Emisyon kaynağı'),
             const Kolon('kullanim', 'Ürün sayısı', sayi: true, ondalik: 0),
             const Kolon('notu', 'Not', genislik: 320),
+            Kolon('_', '', hucre: (r) {
+              final m = byId[r['id']];
+              if (m == null) return const SizedBox();
+              return Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(
+                  tooltip: 'Kopyala (yeni malzeme olarak)',
+                  onPressed: () => _kopyala(m),
+                  icon: const Icon(Icons.copy, size: 17),
+                ),
+                IconButton(
+                  tooltip: 'Sil',
+                  onPressed: () => _sil(m),
+                  icon: const Icon(Icons.delete_outline, size: 18, color: kRenkHata),
+                ),
+              ]);
+            }),
           ],
           satirlar: [
             for (final m in liste)

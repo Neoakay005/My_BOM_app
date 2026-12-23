@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 0.5.2
+- Malzeme kartı önce **görüntüleme** modunda açılır; değiştirmek için **Düzenle**. Vazgeç, alanları eski haline getirir.
+- **Kopyala:** malzemenin tüm bilgileri (CN, fire, emisyon, tedarikçi…) yeni bir malzeme formuna dolar; kaydedilene kadar veritabanına yazılmaz.
+- **Sil:** kullanılmayan malzeme doğrudan silinir. Reçetelerde kullanılıyorsa yerine başka malzeme seçtirilir; miktarlar korunur, üründe zaten varsa toplanır, değişiklikler ürün geçmişine yazılır.
+- Malzemeler listesinde her satırda kopyala / sil düğmeleri.
+
 ## 0.5.1
 - Malzeme kartında aramalı CN kodu seçici: kodla (7606, 7208 53) ya da açıklamayla (sac, boru) arama; onay durumu ve emisyon değeri listede görünür; aranan 8 haneli kod yoksa "Yeni CN kodu" o kodla açılır.
 

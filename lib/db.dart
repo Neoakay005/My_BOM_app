@@ -336,6 +336,34 @@ class Db {
 
   void malzemeSil(int id) => x('DELETE FROM malzemeler WHERE id=?', [id]);
 
+  /// Malzemeyi kullanan ürünler (ad, 1 ürün için miktar).
+  List<Satir> malzemeKullanimi(int id) => q('''
+      SELECT u.id, u.ad, r.miktar FROM recete r JOIN urunler u ON u.id = r.urun_id
+      WHERE r.malzeme_id = ? ORDER BY u.ad COLLATE NOCASE''', [id]);
+
+  /// Reçetelerde [eskiId] yerine [yeniId] yazar (üründe zaten varsa miktarları toplar), sonra [eskiId]'yi siler.
+  void malzemeDegistirVeSil(int eskiId, int yeniId) => islem(() {
+        final eski = malzeme(eskiId);
+        final yeni = malzeme(yeniId);
+        if (eski == null || yeni == null) throw Exception('Malzeme bulunamadı.');
+        if (eski.birim != yeni.birim) throw Exception('Birimler farklı.');
+        final satirlar = q('''
+            SELECT r.id, r.urun_id, r.miktar, u.ad AS urun_ad FROM recete r JOIN urunler u ON u.id = r.urun_id
+            WHERE r.malzeme_id = ?''', [eskiId]);
+        for (final r in satirlar) {
+          final mevcut = q('SELECT id FROM recete WHERE urun_id = ? AND malzeme_id = ?', [r['urun_id'], yeniId]).firstOrNull;
+          if (mevcut != null) {
+            x('UPDATE recete SET miktar = miktar + ? WHERE id = ?', [r['miktar'], mevcut['id']]);
+            x('DELETE FROM recete WHERE id = ?', [r['id']]);
+          } else {
+            x('UPDATE recete SET malzeme_id = ? WHERE id = ?', [yeniId, r['id']]);
+          }
+          _log(r['urun_id'] as int, s(r['urun_ad']), 'Reçete: ${eski.ad}', 'Malzeme değiştirildi',
+              '${eski.ad} · ${_n(d(r['miktar']))} ${eski.birim}', '${yeni.ad}${mevcut != null ? ' (mevcut miktara eklendi)' : ''}');
+        }
+        x('DELETE FROM malzemeler WHERE id = ?', [eskiId]);
+      });
+
   List<String> _ayri(String kolon) =>
       q("SELECT DISTINCT $kolon AS v FROM malzemeler WHERE $kolon <> '' ORDER BY $kolon").map((r) => s(r['v'])).toList();
   List<String> malzemeGruplari() => _ayri('grup');
