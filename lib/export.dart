@@ -151,8 +151,8 @@ Future<String> excelAktar(int yil, {int? musteri, String musteriAdi = 'Tüm mü�
   ]);
 
   _sayfa(x, 'Satışlar', const [
-    ('tarih', 'Tarih'), ('fatura', 'Fatura'), ('firma', 'Firma'), ('grup', 'Grup'), ('urun', 'Ürün'), ('tip', 'Tip'),
-    ('adet', 'Adet'), ('notu', 'Not'),
+    ('tarih', 'Tarih'), ('fatura', 'Fatura'), ('firma', 'Firma'), ('grup', 'Grup'), ('urun', 'Ürün / malzeme'), ('tip', 'Tür'),
+    ('adet', 'Miktar'), ('birim', 'Birim'), ('notu', 'Not'),
   ], db.tumSevkiyatlar());
 
   _sayfa(x, 'Değişiklik Geçmişi', _gecmisKolonlari, db.degisiklikler(limit: 100000));
@@ -230,10 +230,13 @@ Future<String> musteriPaketi(int yil, int musteriId) async {
   ], emisyon);
 
   _sayfa(x, 'Faturalar', const [
-    ('tarih', 'Tarih'), ('fatura', 'Fatura'), ('urun', 'Ürün'), ('adet', 'Adet'),
+    ('tarih', 'Tarih'), ('fatura', 'Fatura'), ('urun', 'Ürün / malzeme'), ('tur', 'Tür'), ('adet', 'Miktar'), ('birim', 'Birim'),
   ], [
     for (final v in db.sevkiyatListe(yil: yil, musteri: musteriId).reversed)
-      {'tarih': tarihGoster(v.tarih), 'fatura': v.fatura, 'urun': v.urunAd, 'adet': v.adet},
+      {
+        'tarih': tarihGoster(v.tarih), 'fatura': v.fatura, 'urun': v.kalemAd, 'tur': v.turEtiketi, 'adet': v.adet,
+        'birim': v.birim,
+      },
   ]);
 
   _sayfa(x, 'CN tüketimi', const [

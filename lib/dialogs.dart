@@ -214,7 +214,8 @@ Future<Malzeme?> malzemeDuzenle(BuildContext context, {Malzeme? m, String oneril
 /// Silindiyse true döner.
 Future<bool> malzemeSilAkisi(BuildContext context, Malzeme m) async {
   final kullanim = Db.i.malzemeKullanimi(m.id!);
-  if (kullanim.isEmpty) {
+  final satis = Db.i.malzemeSatisSayisi(m.id!);
+  if (kullanim.isEmpty && satis == 0) {
     if (!await onayla(context, '"${m.ad}" silinsin mi?')) return false;
     Db.i.malzemeSil(m.id!);
     return true;
@@ -227,7 +228,8 @@ Future<bool> malzemeSilAkisi(BuildContext context, Malzeme m) async {
       title: Text('"${m.ad}" kullanılıyor'),
       content: SizedBox(
         width: 520,
-        child: Text('${kullanim.length} ürünün reçetesinde var:\n$ornek${kullanim.length > 8 ? '\n• …' : ''}\n\n'
+        child: Text('${kullanim.isEmpty ? '' : '${kullanim.length} ürünün reçetesinde var:\n$ornek${kullanim.length > 8 ? '\n• …' : ''}\n'}'
+            '${satis > 0 ? '$satis satış satırında doğrudan satılmış.\n' : ''}\n'
             'Silmek için bu reçetelerde yerine başka bir malzeme seç. Miktarlar korunur; '
             'üründe seçtiğin malzeme zaten varsa miktarlar toplanır. Değişiklikler ürünlerin geçmişine yazılır.'),
       ),
@@ -248,7 +250,7 @@ Future<bool> malzemeSilAkisi(BuildContext context, Malzeme m) async {
     bildir(context, 'Birimler farklı (${m.birim} / ${hedef.birim}); aynı birimde bir malzeme seç.');
     return false;
   }
-  if (!await onayla(context, '${kullanim.length} reçetede "${m.ad}" yerine "${hedef.ad}" yazılacak ve "${m.ad}" silinecek.',
+  if (!await onayla(context, '${kullanim.length} reçetede ve $satis satış satırında "${m.ad}" yerine "${hedef.ad}" yazılacak ve "${m.ad}" silinecek.',
       evet: 'Değiştir ve sil')) {
     return false;
   }
@@ -1208,21 +1210,24 @@ class _UrunSecDialogState extends State<_UrunSecDialog> {
 }
 
 // ------------------------------------------------------------------ satış (fatura satırı) kartı
-/// Yeni (v == null) ya da mevcut satış satırı. [urun] / [musteriId] verilirse yeni satır onlarla başlar.
+/// Yeni (v == null) ya da mevcut satış satırı. [urun] / [malzeme] / [musteriId] verilirse yeni satır onlarla başlar.
 /// Kaydedilirse ya da silinirse true döner.
-Future<bool> sevkiyatDuzenle(BuildContext context, {Sevkiyat? v, Urun? urun, int? musteriId}) async =>
-    await showDialog<bool>(context: context, builder: (_) => _SevkiyatDialog(v: v, urun: urun, musteriId: musteriId)) ?? false;
+Future<bool> sevkiyatDuzenle(BuildContext context, {Sevkiyat? v, Urun? urun, Malzeme? malzeme, int? musteriId}) async =>
+    await showDialog<bool>(context: context, builder: (_) => _SevkiyatDialog(v: v, urun: urun, malzeme: malzeme, musteriId: musteriId)) ??
+    false;
 
 /// Bir sonraki yeni satır için hatırlanan son tarih / fatura / firma (aynı faturanın satırlarını hızlı girmek için).
 String? _sonTarih;
 String _sonFatura = '';
 int? _sonFirma;
+bool _sonMalzemeModu = false;
 
 class _SevkiyatDialog extends StatefulWidget {
   final Sevkiyat? v;
   final Urun? urun;
+  final Malzeme? malzeme;
   final int? musteriId;
-  const _SevkiyatDialog({this.v, this.urun, this.musteriId});
+  const _SevkiyatDialog({this.v, this.urun, this.malzeme, this.musteriId});
   @override
   State<_SevkiyatDialog> createState() => _SevkiyatDialogState();
 }
@@ -1235,6 +1240,9 @@ class _SevkiyatDialogState extends State<_SevkiyatDialog> {
   int? _id;
   int? _musteriId;
   Urun? _urun;
+  Malzeme? _malzeme;
+  bool _malzemeModu = false; // false: ürün satışı (adet), true: malzeme satışı (kg vb.)
+  bool _islenmis = false;
   List<Musteri> _firmalar = Db.i.musteriListe();
   String? _hata;
   int _eklenen = 0;
@@ -1250,11 +1258,16 @@ class _SevkiyatDialogState extends State<_SevkiyatDialog> {
       _adet.text = fmtK(v.adet);
       _not.text = v.notu;
       _musteriId = v.musteriId;
-      _urun = Db.i.urun(v.urunId);
+      _malzemeModu = v.malzemeSatisi;
+      _islenmis = v.islenmis;
+      if (v.malzemeId != null) _malzeme = Db.i.malzeme(v.malzemeId!);
+      if (v.urunId != null) _urun = Db.i.urun(v.urunId!);
     } else {
       _tarih.text = tarihGoster(_sonTarih ?? tarihIso(DateTime.now()));
       _fatura.text = _sonFatura;
       _urun = widget.urun;
+      _malzeme = widget.malzeme;
+      _malzemeModu = widget.malzeme != null || (widget.urun == null && _sonMalzemeModu);
       _musteriId = widget.musteriId ?? _sonFirma;
       _otomatikFirma();
     }
@@ -1272,6 +1285,7 @@ class _SevkiyatDialogState extends State<_SevkiyatDialog> {
   }
 
   bool get _yanlisFirma {
+    if (_malzemeModu) return false;
     final u = _urun;
     final f = _firma;
     return u != null && u.ozel && u.sahipGrupId != null && f != null && f.grupId != u.sahipGrupId;
@@ -1301,6 +1315,12 @@ class _SevkiyatDialogState extends State<_SevkiyatDialog> {
     });
   }
 
+  Future<void> _malzemeSec() async {
+    final m = await malzemeSec(context);
+    if (m == null) return;
+    setState(() => _malzeme = m);
+  }
+
   /// [yeniSatir] true ise kaydedip aynı tarih / fatura / firma ile yeni satıra geçer.
   Future<void> _kaydet({bool yeniSatir = false}) async {
     final tarih = tarihOku(_tarih.text);
@@ -1308,8 +1328,9 @@ class _SevkiyatDialogState extends State<_SevkiyatDialog> {
     final hatalar = <String>[
       if (tarih == null) 'tarih (gg.aa.yyyy)',
       if (_musteriId == null) 'firma',
-      if (_urun == null) 'ürün',
-      if (adet == null || adet <= 0) 'adet',
+      if (!_malzemeModu && _urun == null) 'ürün',
+      if (_malzemeModu && _malzeme == null) 'malzeme',
+      if (adet == null || adet <= 0) _malzemeModu ? 'miktar' : 'adet',
     ];
     if (hatalar.isNotEmpty) {
       setState(() => _hata = 'Eksik ya da hatalı: ${hatalar.join(', ')}');
@@ -1324,7 +1345,9 @@ class _SevkiyatDialogState extends State<_SevkiyatDialog> {
       id: _id,
       tarih: tarih!,
       musteriId: _musteriId,
-      urunId: _urun!.id!,
+      urunId: _malzemeModu ? null : _urun!.id,
+      malzemeId: _malzemeModu ? _malzeme!.id : null,
+      islenmis: _malzemeModu && _islenmis,
       adet: adet!,
       fatura: _fatura.text.trim(),
       notu: _not.text.trim(),
@@ -1332,11 +1355,13 @@ class _SevkiyatDialogState extends State<_SevkiyatDialog> {
     _sonTarih = tarih;
     _sonFatura = _fatura.text.trim();
     _sonFirma = _musteriId;
+    _sonMalzemeModu = _malzemeModu;
     if (!mounted) return;
     if (yeniSatir) {
       setState(() {
         _id = null;
         _urun = null;
+        _malzeme = null;
         _adet.clear();
         _not.clear();
         _hata = null;
@@ -1382,7 +1407,35 @@ class _SevkiyatDialogState extends State<_SevkiyatDialog> {
             const SizedBox(height: 12),
             SecimAlani(etiket: 'Firma *', metin: _firma == null ? 'Firma seç' : '${_firma!.ad}${_firma!.grupAd != _firma!.ad ? '  ·  ${_firma!.grupAd}' : ''}', onTap: _firmaSec),
             const SizedBox(height: 12),
-            SecimAlani(etiket: 'Ürün *', metin: u == null ? 'Ürün seç' : '${u.ad}  ·  ${u.tipEtiketi}', onTap: _urunSec),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, label: Text('Ürün (adet)'), icon: Icon(Icons.inventory_2_outlined, size: 16)),
+                ButtonSegment(value: true, label: Text('Malzeme (kg)'), icon: Icon(Icons.category_outlined, size: 16)),
+              ],
+              selected: {_malzemeModu},
+              onSelectionChanged: (s) => setState(() => _malzemeModu = s.first),
+            ),
+            const SizedBox(height: 12),
+            if (!_malzemeModu)
+              SecimAlani(etiket: 'Ürün *', metin: u == null ? 'Ürün seç' : '${u.ad}  ·  ${u.tipEtiketi}', onTap: _urunSec)
+            else ...[
+              SecimAlani(
+                etiket: 'Malzeme *',
+                metin: _malzeme == null ? 'Malzeme seç' : '${_malzeme!.ad}  ·  ${_malzeme!.birim}  ·  CN ${_malzeme!.cnKod == null ? 'yok' : cnFmt(_malzeme!.cnKod)}',
+                onTap: _malzemeSec,
+              ),
+              const SizedBox(height: 4),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                value: _islenmis,
+                onChanged: (v) => setState(() => _islenmis = v),
+                title: const Text('İşleyerek satış (kesim, büküm vb.)'),
+                subtitle: Text(_islenmis
+                    ? 'Malzemenin firesi uygulanır${_malzeme?.fire != null ? ' (%${fmtK(_malzeme!.fire)})' : ' (malzeme kartında fire girilmemiş)'}.'
+                    : 'Hammadde satışı: satılan miktar olduğu gibi hesaplanır, fire uygulanmaz.'),
+              ),
+            ],
             if (_yanlisFirma)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -1397,7 +1450,10 @@ class _SevkiyatDialogState extends State<_SevkiyatDialog> {
               ),
             const SizedBox(height: 12),
             Row(children: [
-              SizedBox(width: 190, child: metinAlani(_adet, 'Adet *')),
+              SizedBox(
+                width: 190,
+                child: metinAlani(_adet, _malzemeModu ? 'Miktar *' : 'Adet *', sonEk: _malzemeModu ? (_malzeme?.birim ?? 'kg') : 'adet'),
+              ),
               const SizedBox(width: 12),
               Expanded(child: metinAlani(_not, 'Not')),
             ]),

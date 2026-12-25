@@ -244,7 +244,12 @@ class Kaplama {
 
   factory Kaplama.fromRow(Satir r) => Kaplama(
         id: r['id'] as int,
-        urunId: r['urun_id'] as int,
+        urunId: r['urun_id'] as int?,
+        malzemeId: r['malzeme_id'] as int?,
+        islenmis: r['islenmis'] == 1,
+        malzemeAd: r['malzeme_ad'] as String?,
+        malzemeBirim: s(r['malzeme_birim']).isEmpty ? 'kg' : s(r['malzeme_birim']),
+        malzemeFire: dN(r['malzeme_fire']),
         tur: s(r['tur']),
         malzeme: s(r['malzeme']),
         miktarKg: dN(r['miktar_kg']),
@@ -256,13 +261,15 @@ class Kaplama {
       );
 }
 
-/// Fatura bazında satış satırı. tarih: YYYY-MM-DD.
+/// Fatura bazında satış satırı: ya bir ürün (adet) ya da bir malzeme (malzemenin biriminde, ör. kg). tarih: YYYY-MM-DD.
 class Sevkiyat {
   int? id;
   String tarih;
   int? musteriId;
-  int urunId;
-  double adet;
+  int? urunId;
+  int? malzemeId;
+  bool islenmis; // malzeme satışında: işlenerek satıldı (fire uygulanır)
+  double adet; // ürün: adet; malzeme: malzemenin biriminde miktar
   String fatura;
   String notu;
   // gösterim
@@ -273,12 +280,17 @@ class Sevkiyat {
   String? musteriAd;
   int? musteriGrupId;
   String? grupAd;
+  String? malzemeAd;
+  String malzemeBirim;
+  double? malzemeFire;
 
   Sevkiyat({
     this.id,
     required this.tarih,
     this.musteriId,
-    required this.urunId,
+    this.urunId,
+    this.malzemeId,
+    this.islenmis = false,
     required this.adet,
     this.fatura = '',
     this.notu = '',
@@ -289,7 +301,22 @@ class Sevkiyat {
     this.musteriAd,
     this.musteriGrupId,
     this.grupAd,
+    this.malzemeAd,
+    this.malzemeBirim = 'kg',
+    this.malzemeFire,
   });
+
+  bool get malzemeSatisi => malzemeId != null;
+
+  /// Listede gösterilecek ad.
+  String get kalemAd => malzemeSatisi ? (malzemeAd ?? '?') : urunAd;
+
+  /// Miktarın birimi: ürün satışında adet, malzeme satışında malzemenin birimi.
+  String get birim => malzemeSatisi ? malzemeBirim : 'adet';
+
+  String get turEtiketi => malzemeSatisi
+      ? (islenmis ? 'Malzeme · işlenmiş' : 'Malzeme · hammadde')
+      : (urunTip == 'ozel' ? 'Özel · ${sahipAd ?? '?'}' : 'OEM');
 
   /// Özel ürün, sahibi olmayan bir gruba satılmış mı?
   bool get yanlisFirma => urunTip == 'ozel' && musteriId != null && sahipGrupId != null && musteriGrupId != sahipGrupId;

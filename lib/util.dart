@@ -93,3 +93,6 @@ String? tarihOku(String metin) {
 }
 
 DateTime? tarihDt(String iso) => DateTime.tryParse(iso);
+
+/// Tablo sütunu biçimi olarak kullanılabilen fmtK (Object? alır).
+String fmtKO(Object? v) => v is num ? fmtK(v) : '';

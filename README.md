@@ -2,7 +2,7 @@
 
 **Ürün reçetelerinden CN kodu bazında malzeme tüketimi: CBAM raporlamasına hazır veri.**
 
-![sürüm](https://img.shields.io/badge/sürüm-0.6.0-34557A)
+![sürüm](https://img.shields.io/badge/sürüm-0.7.0-34557A)
 ![platform](https://img.shields.io/badge/platform-Windows-0078D6)
 ![flutter](https://img.shields.io/badge/Flutter-3.22%2B-02569B?logo=flutter)
 ![veritabanı](https://img.shields.io/badge/veritabanı-SQLite-003B57?logo=sqlite)
@@ -25,7 +25,7 @@ girdilerinin (öncül mallar) müşteri ve ürün bazında dökümünü verir. S
 | 🏷️ **Malzeme → CN kodu** | Her malzemeye 8 haneli CN kodu bağlanır. Kodlar ayrı listede tutulur, kontrol edilenler "onaylı" işaretlenir. |
 | 🎨 **Yüzey işlem / kaplama** | Galvaniz, toz boya, eloksal vb. Ürün başına kg ve m², renk/RAL, kalınlık, uygulayan (kendi tesis ya da fason). |
 | 🏢 **Müşteri grubu ve firma** | Firma = fatura kesilen tüzel kişi (EORI), grup = ana müşteri. Ürün OEM ya da bir grubun özel ürünü. |
-| 🧾 **Fatura bazında satışlar** | Tarih, fatura no, firma, ürün, adet. Aynı ürün farklı firmalara gidince raporlar firma bazında doğru bölünür. Özel ürün yanlış firmaya girilirse uyarır. |
+| 🧾 **Fatura bazında satışlar** | Tarih, fatura no, firma, ürün (adet) ya da malzeme (kg; hammadde ya da işlenmiş). Aynı ürün farklı firmalara gidince raporlar firma bazında doğru bölünür. Özel ürün yanlış firmaya girilirse uyarır. |
 | 🌍 **Gömülü emisyon** | CN koduna varsayılan, malzemeye tedarikçiye özel emisyon değeri (doğrudan / dolaylı). Ürün başına öncül + tesis emisyonu ve SEE (tCO₂e/t). |
 | ✂️ **Fire** | Malzeme ya da ürün bazında %. Tüketim ve emisyon brüt (fireli) miktar üzerinden. |
 | 📦 **Müşteri veri paketi** | Tek müşteri için ithalatçıya gönderilecek sade Excel: ürün, GTİP, adet, CN bazında tüketim ve emisyon. |
@@ -130,7 +130,8 @@ Ayrıntılar için [CHANGELOG.md](CHANGELOG.md).
 
 | Sürüm | Öne çıkanlar |
 |---|---|
-| **0.6.0** | OEM / müşteriye özel ürün, müşteri grubu ve firma, fatura bazında satışlar |
+| **0.7.0** | Malzeme (kg) satışı: hammadde ya da işlenmiş |
+| 0.6.0 | OEM / müşteriye özel ürün, müşteri grubu ve firma, fatura bazında satışlar |
 | 0.5.0 | Gömülü emisyon, fire, müşteri veri paketi, değişiklik geçmişi, özet panosu, sabit veritabanı konumu |
 | 0.4.1 | Raporlarda müşteri filtresi |
 | 0.4.0 | Koyu tema, tema seçici |

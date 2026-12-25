@@ -262,6 +262,37 @@ class Db {
         _db.execute('PRAGMA user_version = 5');
       });
     }
+    if (surum < 6) {
+      islem(() {
+        const komutlar = [
+          // Satış satırı ya bir ürün (adet) ya da bir malzeme (malzemenin biriminde, ör. kg) satışıdır.
+          // islenmis = 1: malzeme işlenerek satıldı, malzemenin firesi uygulanır; 0: hammadde satışı.
+          '''CREATE TABLE sevkiyatlar_yeni(
+               id INTEGER PRIMARY KEY,
+               tarih TEXT NOT NULL,
+               musteri_id INTEGER REFERENCES musteriler(id) ON DELETE RESTRICT,
+               urun_id INTEGER REFERENCES urunler(id) ON DELETE RESTRICT,
+               malzeme_id INTEGER REFERENCES malzemeler(id) ON DELETE RESTRICT,
+               islenmis INTEGER NOT NULL DEFAULT 0,
+               adet REAL NOT NULL,
+               fatura TEXT NOT NULL DEFAULT '',
+               notu TEXT NOT NULL DEFAULT '',
+               CHECK ((urun_id IS NULL) <> (malzeme_id IS NULL)))''',
+          '''INSERT INTO sevkiyatlar_yeni(id, tarih, musteri_id, urun_id, adet, fatura, notu)
+             SELECT id, tarih, musteri_id, urun_id, adet, fatura, notu FROM sevkiyatlar''',
+          'DROP TABLE sevkiyatlar',
+          'ALTER TABLE sevkiyatlar_yeni RENAME TO sevkiyatlar',
+          'CREATE INDEX IF NOT EXISTS ix_sevk_tarih ON sevkiyatlar(tarih)',
+          'CREATE INDEX IF NOT EXISTS ix_sevk_urun ON sevkiyatlar(urun_id)',
+          'CREATE INDEX IF NOT EXISTS ix_sevk_malzeme ON sevkiyatlar(malzeme_id)',
+          'CREATE INDEX IF NOT EXISTS ix_sevk_musteri ON sevkiyatlar(musteri_id)',
+          'PRAGMA user_version = 6',
+        ];
+        for (final k in komutlar) {
+          _db.execute(k);
+        }
+      });
+    }
   }
 
   /// Grubu olmayan her firmaya kendi adıyla grup açar; müşterisi olan eski ürünleri o grubun özel ürünü yapar.
@@ -395,7 +426,8 @@ class Db {
   Set<int> grubunUrunleri(int grupId) => q('''
       SELECT id AS u FROM urunler WHERE tip = 'ozel' AND sahip_grup_id = ?
       UNION
-      SELECT sv.urun_id FROM sevkiyatlar sv JOIN musteriler m ON m.id = sv.musteri_id WHERE m.grup_id = ?''',
+      SELECT sv.urun_id FROM sevkiyatlar sv JOIN musteriler m ON m.id = sv.musteri_id
+      WHERE m.grup_id = ? AND sv.urun_id IS NOT NULL''',
           [grupId, grupId]).map((r) => r['u'] as int).toSet();
 
   // ---------------------------------------------------------------- malzeme
@@ -425,7 +457,13 @@ class Db {
     return m.id!;
   }
 
-  void malzemeSil(int id) => x('DELETE FROM malzemeler WHERE id=?', [id]);
+  void malzemeSil(int id) {
+    final n = q('SELECT COUNT(*) AS n FROM sevkiyatlar WHERE malzeme_id = ?', [id]).first['n'] as int;
+    if (n > 0) throw Exception('Bu malzemenin $n satış satırı var; silmek için yerine başka malzeme seçerek değiştir.');
+    x('DELETE FROM malzemeler WHERE id=?', [id]);
+  }
+
+  int malzemeSatisSayisi(int id) => q('SELECT COUNT(*) AS n FROM sevkiyatlar WHERE malzeme_id = ?', [id]).first['n'] as int;
 
   /// Malzemeyi kullanan ürünler (ad, 1 ürün için miktar).
   List<Satir> malzemeKullanimi(int id) => q('''
@@ -452,6 +490,7 @@ class Db {
           _log(r['urun_id'] as int, s(r['urun_ad']), 'Reçete: ${eski.ad}', 'Malzeme değiştirildi',
               '${eski.ad} · ${_n(d(r['miktar']))} ${eski.birim}', '${yeni.ad}${mevcut != null ? ' (mevcut miktara eklendi)' : ''}');
         }
+        x('UPDATE sevkiyatlar SET malzeme_id = ? WHERE malzeme_id = ?', [yeniId, eskiId]);
         x('DELETE FROM malzemeler WHERE id = ?', [eskiId]);
       });
 
@@ -651,15 +690,17 @@ class Db {
   // ---------------------------------------------------------------- satış (fatura bazında)
   static const _sevkSql = '''
       SELECT sv.*, u.ad AS urun_ad, u.tip AS urun_tip, u.sahip_grup_id AS sahip_grup_id, gs.ad AS sahip_ad,
+             ml.ad AS malzeme_ad, ml.birim AS malzeme_birim, ml.fire AS malzeme_fire,
              mu.ad AS musteri_ad, mu.grup_id AS musteri_grup_id, g.ad AS grup_ad
       FROM sevkiyatlar sv
-      JOIN urunler u ON u.id = sv.urun_id
+      LEFT JOIN urunler u ON u.id = sv.urun_id
+      LEFT JOIN malzemeler ml ON ml.id = sv.malzeme_id
       LEFT JOIN musteriler mu ON mu.id = sv.musteri_id
       LEFT JOIN gruplar g ON g.id = mu.grup_id
       LEFT JOIN gruplar gs ON gs.id = u.sahip_grup_id''';
 
   /// Satış satırları, yeniden eskiye. Filtreler isteğe bağlı.
-  List<Sevkiyat> sevkiyatListe({int? yil, int? musteri, int? urun}) {
+  List<Sevkiyat> sevkiyatListe({int? yil, int? musteri, int? urun, int? malzeme}) {
     final kosul = <String>[];
     final p = <Object?>[];
     if (yil != null) {
@@ -674,17 +715,21 @@ class Db {
       kosul.add('sv.urun_id = ?');
       p.add(urun);
     }
+    if (malzeme != null) {
+      kosul.add('sv.malzeme_id = ?');
+      p.add(malzeme);
+    }
     final w = kosul.isEmpty ? '' : ' WHERE ${kosul.join(' AND ')}';
     return q('$_sevkSql$w ORDER BY sv.tarih DESC, sv.fatura DESC, sv.id DESC', p).map(Sevkiyat.fromRow).toList();
   }
 
   int sevkiyatKaydet(Sevkiyat v) {
-    final p = [v.tarih, v.musteriId, v.urunId, v.adet, v.fatura, v.notu];
+    final p = [v.tarih, v.musteriId, v.urunId, v.malzemeId, v.islenmis ? 1 : 0, v.adet, v.fatura, v.notu];
     if (v.id == null) {
-      x('INSERT INTO sevkiyatlar(tarih, musteri_id, urun_id, adet, fatura, notu) VALUES (?,?,?,?,?,?)', p);
+      x('INSERT INTO sevkiyatlar(tarih, musteri_id, urun_id, malzeme_id, islenmis, adet, fatura, notu) VALUES (?,?,?,?,?,?,?,?)', p);
       return _sonId;
     }
-    x('UPDATE sevkiyatlar SET tarih=?, musteri_id=?, urun_id=?, adet=?, fatura=?, notu=? WHERE id=?', [...p, v.id]);
+    x('UPDATE sevkiyatlar SET tarih=?, musteri_id=?, urun_id=?, malzeme_id=?, islenmis=?, adet=?, fatura=?, notu=? WHERE id=?', [...p, v.id]);
     return v.id!;
   }
 
@@ -705,11 +750,14 @@ class Db {
       q("SELECT fatura FROM sevkiyatlar WHERE fatura <> '' GROUP BY fatura ORDER BY MAX(id) DESC LIMIT 30").map((r) => s(r['fatura'])).toList();
 
   List<Satir> tumSevkiyatlar() => q('''
-      SELECT sv.tarih, sv.fatura, COALESCE(mu.ad, '') AS firma, COALESCE(g.ad, '') AS grup, u.ad AS urun,
-             CASE WHEN u.tip = 'ozel' THEN 'Özel' ELSE 'OEM' END AS tip, sv.adet, sv.notu
-      FROM sevkiyatlar sv JOIN urunler u ON u.id = sv.urun_id
+      SELECT sv.tarih, sv.fatura, COALESCE(mu.ad, '') AS firma, COALESCE(g.ad, '') AS grup,
+             COALESCE(u.ad, ml.ad) AS urun,
+             CASE WHEN sv.malzeme_id IS NOT NULL THEN (CASE WHEN sv.islenmis = 1 THEN 'Malzeme (işlenmiş)' ELSE 'Malzeme (hammadde)' END)
+                  WHEN u.tip = 'ozel' THEN 'Özel ürün' ELSE 'OEM ürün' END AS tip,
+             sv.adet, CASE WHEN sv.malzeme_id IS NOT NULL THEN ml.birim ELSE 'adet' END AS birim, sv.notu
+      FROM sevkiyatlar sv LEFT JOIN urunler u ON u.id = sv.urun_id LEFT JOIN malzemeler ml ON ml.id = sv.malzeme_id
       LEFT JOIN musteriler mu ON mu.id = sv.musteri_id LEFT JOIN gruplar g ON g.id = mu.grup_id
-      ORDER BY sv.tarih, sv.fatura, u.ad''');
+      ORDER BY sv.tarih, sv.fatura, urun''');
 
   // ---------------------------------------------------------------- raporlar
   /// Tüm raporların dayandığı satır düzeyi veri: reçete satırı × yıllık adet, fire ve emisyon faktörüyle.
@@ -717,11 +765,24 @@ class Db {
   /// ef_d / ef_i: tCO2e / ton malzeme; malzeme kartındaki değer CN kodundakini ezer.
   /// Yılın satışları, ürün × firma bazında toplanmış.
   static String _svIc() =>
-      'SELECT urun_id, musteri_id, SUM(adet) AS adet FROM sevkiyatlar WHERE CAST(substr(tarih, 1, 4) AS INTEGER) = ? GROUP BY urun_id, musteri_id';
+      'SELECT urun_id, musteri_id, SUM(adet) AS adet FROM sevkiyatlar WHERE urun_id IS NOT NULL AND CAST(substr(tarih, 1, 4) AS INTEGER) = ? GROUP BY urun_id, musteri_id';
   static String _sv() => 'WITH sv AS (${_svIc()})';
 
+  /// Rapor tabanı. Ürün satışları reçeteye açılır; malzeme satışları (kg vb.) doğrudan kendi satırıdır:
+  /// net_miktar = 1 (birim başına), adet = satılan miktar, urun_id = -(malzeme_id × 2 + işlenmiş) ile ayrışır.
+  /// Tek parametre: yıl.
   static String _sat(int? musteri) => '''
-      ${_sv()},
+      WITH prm AS (SELECT ? AS yil),
+      sv AS (
+        SELECT urun_id, musteri_id, SUM(adet) AS adet FROM sevkiyatlar
+        WHERE urun_id IS NOT NULL AND CAST(substr(tarih, 1, 4) AS INTEGER) = (SELECT yil FROM prm)
+        GROUP BY urun_id, musteri_id
+      ),
+      svm AS (
+        SELECT malzeme_id, musteri_id, islenmis, SUM(adet) AS adet FROM sevkiyatlar
+        WHERE malzeme_id IS NOT NULL AND CAST(substr(tarih, 1, 4) AS INTEGER) = (SELECT yil FROM prm)
+        GROUP BY malzeme_id, musteri_id, islenmis
+      ),
       sat AS (
         SELECT u.id AS urun_id, u.ad AS urun, u.gtip AS gtip, u.brut_kg AS brut_kg, u.tesis_ef AS tesis_ef,
                sv.musteri_id AS musteri_id, COALESCE(mu.ad, '') AS musteri, COALESCE(mu.ulke, '') AS ulke,
@@ -735,9 +796,7 @@ class Db {
                r.miktar * (1 + COALESCE(u.fire, m.fire, 0) / 100.0) AS brut_miktar,
                COALESCE(m.ef_dogrudan, c.ef_dogrudan) AS ef_d,
                COALESCE(m.ef_dolayli, c.ef_dolayli) AS ef_i,
-               CASE WHEN m.ef_dogrudan IS NOT NULL OR m.ef_dolayli IS NOT NULL THEN COALESCE(NULLIF(m.ef_kaynak, ''), 'Malzeme kartı')
-                    WHEN c.ef_dogrudan IS NOT NULL OR c.ef_dolayli IS NOT NULL THEN COALESCE(NULLIF(c.ef_kaynak, ''), 'CN kodu')
-                    ELSE '' END AS ef_kaynak,
+               $_efKaynakSql AS ef_kaynak,
                COALESCE(sv.adet, 0) AS adet
         FROM recete r
         JOIN urunler u ON u.id = r.urun_id
@@ -748,6 +807,29 @@ class Db {
         LEFT JOIN gruplar mg ON mg.id = mu.grup_id
         LEFT JOIN gruplar gs ON gs.id = u.sahip_grup_id
         WHERE 1 = 1${_musteriKosulu(musteri)}
+        UNION ALL
+        SELECT -(m.id * 2 + svm.islenmis) AS urun_id,
+               '[Malzeme] ' || m.ad || CASE WHEN svm.islenmis = 1 THEN ' (işlenmiş)' ELSE '' END AS urun,
+               COALESCE(c.kod, '') AS gtip, NULL AS brut_kg, NULL AS tesis_ef,
+               svm.musteri_id AS musteri_id, COALESCE(mu.ad, '') AS musteri, COALESCE(mu.ulke, '') AS ulke,
+               COALESCE(mg.ad, '') AS musteri_grup, 'malzeme' AS tip, '' AS sahip,
+               m.id AS malzeme_id, m.ad AS malzeme, m.grup AS grup, m.birim AS birim,
+               m.tedarikci AS tedarikci, m.mense AS mense,
+               c.id AS cn_id, COALESCE(c.kod, '') AS cn, COALESCE(c.aciklama, 'CN tanımsız') AS cn_aciklama,
+               c.cbam_kapsami AS kapsam_kod, c.onaylandi AS onay_kod,
+               1.0 AS net_miktar,
+               CASE WHEN svm.islenmis = 1 THEN COALESCE(m.fire, 0) ELSE 0 END AS fire,
+               1.0 + (CASE WHEN svm.islenmis = 1 THEN COALESCE(m.fire, 0) ELSE 0 END) / 100.0 AS brut_miktar,
+               COALESCE(m.ef_dogrudan, c.ef_dogrudan) AS ef_d,
+               COALESCE(m.ef_dolayli, c.ef_dolayli) AS ef_i,
+               $_efKaynakSql AS ef_kaynak,
+               svm.adet AS adet
+        FROM svm
+        JOIN malzemeler m ON m.id = svm.malzeme_id
+        LEFT JOIN cn_kodlari c ON c.id = m.cn_id
+        LEFT JOIN musteriler mu ON mu.id = svm.musteri_id
+        LEFT JOIN gruplar mg ON mg.id = mu.grup_id
+        WHERE 1 = 1${_musteriKosuluMalzeme(musteri)}
       ),
       sat2 AS (
         SELECT *,
@@ -866,6 +948,14 @@ class Db {
       LEFT JOIN cn_kodlari c ON c.id = m.cn_id LEFT JOIN gruplar g ON g.id = u.sahip_grup_id
       ORDER BY u.ad COLLATE NOCASE, m.grup, m.ad''');
 
+  static const _efKaynakSql = '''
+               CASE WHEN m.ef_dogrudan IS NOT NULL OR m.ef_dolayli IS NOT NULL THEN COALESCE(NULLIF(m.ef_kaynak, ''), 'Malzeme kartı')
+                    WHEN c.ef_dogrudan IS NOT NULL OR c.ef_dolayli IS NOT NULL THEN COALESCE(NULLIF(c.ef_kaynak, ''), 'CN kodu')
+                    ELSE '' END''';
+
+  static String _musteriKosuluMalzeme(int? musteri) =>
+      musteri == null ? '' : (musteri == -1 ? ' AND svm.musteri_id IS NULL' : ' AND svm.musteri_id = $musteri');
+
   /// Rapor filtresi (firma): null = tümü, -1 = firması belirtilmemiş satışlar. (int, SQL'e güvenle eklenir.)
   static String _musteriKosulu(int? musteri) => musteri == null
       ? ''
@@ -876,7 +966,7 @@ class Db {
     void ekle(String tur, String kayit, String detay) => sonuc.add({'tur': tur, 'kayit': kayit, 'detay': detay});
 
     final yilSatis = sevkiyatListe(yil: yil, musteri: musteri);
-    final satilan = yilSatis.map((v) => v.urunId).toSet();
+    final satilan = yilSatis.map((v) => v.urunId).whereType<int>().toSet();
     final urunler = musteri == null ? urunListe() : urunListe().where((u) => satilan.contains(u.id)).toList();
     final tabanAd = <String, List<String>>{};
     for (final u in urunler) {
@@ -891,9 +981,9 @@ class Db {
     }
     for (final v in yilSatis) {
       final yer = '${tarihGoster(v.tarih)} · fatura ${v.fatura.isEmpty ? '—' : v.fatura}';
-      if (v.musteriId == null) ekle('Firma belirtilmemiş', v.urunAd, '$yer · ${fmtK(v.adet)} adet');
+      if (v.musteriId == null) ekle('Firma belirtilmemiş', v.kalemAd, '$yer · ${fmtK(v.adet)} ${v.birim}');
       if (v.yanlisFirma) {
-        ekle('Özel ürün başka firmada', v.urunAd, '$yer · ürün ${v.sahipAd ?? '?'} grubunun, satış ${v.musteriAd ?? '?'} firmasına.');
+        ekle('Özel ürün başka firmada', v.kalemAd, '$yer · ürün ${v.sahipAd ?? '?'} grubunun, satış ${v.musteriAd ?? '?'} firmasına.');
       }
     }
     tabanAd.forEach((taban, adlar) {

@@ -54,7 +54,7 @@ class _SatislarEkraniState extends State<SatislarEkrani> {
   }
 
   Future<void> _sil(Sevkiyat v) async {
-    if (!await onayla(context, '${tarihGoster(v.tarih)} · ${v.urunAd} · ${fmtK(v.adet)} adet\n\nBu satış satırı silinsin mi?')) return;
+    if (!await onayla(context, '${tarihGoster(v.tarih)} · ${v.kalemAd} · ${fmtK(v.adet)} ${v.birim}\n\nBu satış satırı silinsin mi?')) return;
     Db.i.sevkiyatSil(v.id!);
     setState(() {});
   }
@@ -69,16 +69,17 @@ class _SatislarEkraniState extends State<SatislarEkrani> {
         final hepsi = Db.i.sevkiyatListe(yil: yil, musteri: _firma, urun: _urun);
         final parcalar = _ara.toLowerCase().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
         final liste = hepsi.where((v) {
-          final metin = '${v.urunAd} ${v.fatura} ${v.musteriAd ?? ''} ${v.grupAd ?? ''} ${tarihGoster(v.tarih)} ${v.notu}'.toLowerCase();
+          final metin = '${v.kalemAd} ${v.turEtiketi} ${v.fatura} ${v.musteriAd ?? ''} ${v.grupAd ?? ''} ${tarihGoster(v.tarih)} ${v.notu}'.toLowerCase();
           return parcalar.every(metin.contains);
         }).toList();
         final faturaSayisi = liste.map((v) => '${v.musteriId}|${v.fatura}|${v.tarih}').toSet().length;
-        final toplamAdet = liste.fold<double>(0, (a, v) => a + v.adet);
+        final toplamAdet = liste.where((v) => !v.malzemeSatisi).fold<double>(0, (a, v) => a + v.adet);
+        final toplamKg = liste.where((v) => v.malzemeSatisi && v.birim == 'kg').fold<double>(0, (a, v) => a + v.adet);
         final uyari = liste.where((v) => v.yanlisFirma || v.musteriId == null).length;
         final byId = {for (final v in liste) v.id: v};
 
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Baslik('Satışlar', alt: 'Fatura bazında: her satır bir faturadaki bir ürün. Satıra tıklayınca düzenlenir.', sag: [
+          Baslik('Satışlar', alt: 'Fatura bazında: her satır bir faturadaki bir ürün (adet) ya da malzeme (kg). Satıra tıklayınca düzenlenir.', sag: [
             FilledButton.icon(onPressed: _yeni, icon: const Icon(Icons.add, size: 18), label: const Text('Yeni satış')),
           ]),
           Padding(
@@ -101,7 +102,8 @@ class _SatislarEkraniState extends State<SatislarEkrani> {
                   }),
                 ),
               SizedBox(width: 260, child: AramaKutusu(ipucu: 'Ürün, fatura, tarih ara', onChanged: (v) => setState(() => _ara = v))),
-              Etiket('${liste.length} satır · $faturaSayisi fatura · ${fmtK(toplamAdet)} adet'),
+              Etiket('${liste.length} satır · $faturaSayisi fatura · ${fmtK(toplamAdet)} adet ürün'
+                  '${toplamKg > 0 ? ' · ${fmt(toplamKg, 1)} kg malzeme' : ''}'),
               if (uyari > 0) Etiket('$uyari uyarı', renk: kRenkUyari),
             ]),
           ),
@@ -137,18 +139,31 @@ class _SatislarEkraniState extends State<SatislarEkrani> {
                         ]);
                       }),
                       const Kolon('grup', 'Grup'),
-                      Kolon('urun', 'Ürün', hucre: (r) {
+                      Kolon('urun', 'Ürün / malzeme', hucre: (r) {
                         final v = byId[r['id']]!;
                         return SizedBox(
                           width: 340,
                           child: InkWell(
-                            onTap: () => urunSayfasinaGit(v.urunId),
-                            child: Text(v.urunAd, overflow: TextOverflow.ellipsis, style: TextStyle(color: cs.primary)),
+                            onTap: () async {
+                              if (v.urunId != null) {
+                                urunSayfasinaGit(v.urunId!);
+                              } else {
+                                final m = Db.i.malzeme(v.malzemeId!);
+                                if (m != null) await malzemeDuzenle(context, m: m);
+                                if (mounted) setState(() {});
+                              }
+                            },
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              if (v.malzemeSatisi)
+                                Padding(padding: const EdgeInsets.only(right: 4), child: Icon(Icons.category_outlined, size: 15, color: cs.primary)),
+                              Flexible(child: Text(v.kalemAd, overflow: TextOverflow.ellipsis, style: TextStyle(color: cs.primary))),
+                            ]),
                           ),
                         );
                       }),
-                      const Kolon('tip', 'Tip'),
-                      const Kolon('adet', 'Adet', sayi: true, ondalik: 0),
+                      const Kolon('tip', 'Tür'),
+                      Kolon('adet', 'Miktar', sayi: true, bicim: (x) => fmtK(x as num?)),
+                      const Kolon('birim', 'Birim'),
                       const Kolon('notu', 'Not', genislik: 200),
                       Kolon('_', '', hucre: (r) {
                         final v = byId[r['id']]!;
@@ -170,9 +185,10 @@ class _SatislarEkraniState extends State<SatislarEkrani> {
                           'fatura': v.fatura,
                           'firma': v.musteriAd,
                           'grup': v.grupAd ?? '',
-                          'urun': v.urunAd,
-                          'tip': v.urunTip == 'ozel' ? 'Özel · ${v.sahipAd ?? '?'}' : 'OEM',
+                          'urun': v.kalemAd,
+                          'tip': v.turEtiketi,
                           'adet': v.adet,
+                          'birim': v.birim,
                           'notu': v.notu,
                         },
                     ],

@@ -137,7 +137,7 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
         return Tablo(kolonlar: const [
           Kolon('urun', 'Ürün', genislik: 320),
           Kolon('musteri', 'Firma'),
-          Kolon('adet', 'Adet', sayi: true, ondalik: 0),
+          Kolon('adet', 'Adet / kg', sayi: true, bicim: fmtKO),
           Kolon('cn', 'CN kodu', bicim: cnFmt),
           Kolon('cn_aciklama', 'CN açıklama', genislik: 300),
           Kolon('kapsam', 'CBAM'),
@@ -204,7 +204,7 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
             child: Tablo(kolonlar: const [
               Kolon('urun', 'Ürün', genislik: 300),
               Kolon('musteri', 'Firma'),
-              Kolon('adet', 'Adet', sayi: true, ondalik: 0),
+              Kolon('adet', 'Adet / kg', sayi: true, bicim: fmtKO),
               Kolon('net_kg', '1 ürün kg', sayi: true, ondalik: 3),
               Kolon('brut_tuketim_kg', 'Brüt tüketim kg', sayi: true, ondalik: 3),
               Kolon('oncul_d_kg', 'Öncül kgCO₂e', sayi: true),

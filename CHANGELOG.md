@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 0.7.0
+- **Malzeme satışı:** satış satırı ürün (adet) yerine doğrudan bir malzeme (malzemenin biriminde, genelde kg) olabilir.
+  - *Hammadde satışı:* satılan miktar olduğu gibi hesaplanır.
+  - *İşleyerek satış:* malzemenin firesi uygulanır (brüt tüketim = miktar × (1 + fire)).
+  - Malzemenin CN kodu ve emisyon değeri kullanılır; raporlarda "[Malzeme] …" kalemi olarak, ürün GTİP sütununda malzemenin CN koduyla görünür.
+- Satışlar ekranında Tür / Miktar / Birim sütunları; toplamda adet ve kg ayrı. Malzeme adına tıklayınca malzeme kartı açılır.
+- Satışı olan malzeme silinirken yerine seçilen malzemeye satışları da taşınır.
+
 ## 0.6.0
 - **Ürün tipi:** OEM (her firmaya satılır) ya da Müşteriye özel (sahibi bir müşteri grubu).
 - **Müşteri grubu ve firma:** firma = fatura kesilen tüzel kişi (EORI alanıyla); grup = ana müşteri. Özel ürün gruba aittir, gruptaki her firmaya satılabilir.
