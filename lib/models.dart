@@ -31,19 +31,47 @@ class Cn {
       );
 }
 
+/// Firma: fatura kesilen tüzel kişi (ithalatçı). Her firma bir gruba bağlıdır.
 class Musteri {
   int? id;
   String ad;
   String ulke;
-  int urunSayisi;
+  String eori;
+  int? grupId;
+  String grupAd;
+  int urunSayisi; // bu firmaya satılmış farklı ürün
+  int faturaSatiri;
+  int ozelUrun; // grubunun özel ürün sayısı
 
-  Musteri({this.id, required this.ad, this.ulke = '', this.urunSayisi = 0});
+  Musteri({this.id, required this.ad, this.ulke = '', this.eori = '', this.grupId, this.grupAd = '', this.urunSayisi = 0,
+      this.faturaSatiri = 0, this.ozelUrun = 0});
 
   factory Musteri.fromRow(Satir r) => Musteri(
         id: r['id'] as int,
         ad: s(r['ad']),
         ulke: s(r['ulke']),
+        eori: s(r['eori']),
+        grupId: r['grup_id'] as int?,
+        grupAd: s(r['grup_ad']),
         urunSayisi: (r['urun_sayisi'] as int?) ?? 0,
+        faturaSatiri: (r['fatura_satiri'] as int?) ?? 0,
+        ozelUrun: (r['ozel_urun'] as int?) ?? 0,
+      );
+}
+
+/// Müşteri grubu (ana müşteri). Özel ürünlerin sahibi.
+class Grup {
+  final int id;
+  final String ad;
+  final int firmaSayisi;
+  final int ozelUrun;
+  const Grup({required this.id, required this.ad, this.firmaSayisi = 0, this.ozelUrun = 0});
+
+  factory Grup.fromRow(Satir r) => Grup(
+        id: r['id'] as int,
+        ad: s(r['ad']),
+        firmaSayisi: (r['firma_sayisi'] as int?) ?? 0,
+        ozelUrun: (r['ozel_urun'] as int?) ?? 0,
       );
 }
 
@@ -129,8 +157,9 @@ class Malzeme {
 class Urun {
   int? id;
   String ad;
-  int? musteriId;
-  String? musteriAd;
+  String tip; // 'oem' | 'ozel'
+  int? sahipGrupId;
+  String? sahipAd;
   double? brut;
   String gtip;
   String notu;
@@ -140,16 +169,22 @@ class Urun {
   double? fire; // %, malzeme firesini ezer
   double? tesisEf; // tCO2e / t ürün
 
-  Urun({this.id, required this.ad, this.musteriId, this.musteriAd, this.brut, this.gtip = '', this.notu = '', this.netKg = 0, this.satir = 0, this.kaplama = '',
+  Urun({this.id, required this.ad, this.tip = 'oem', this.sahipGrupId, this.sahipAd, this.brut, this.gtip = '', this.notu = '', this.netKg = 0, this.satir = 0, this.kaplama = '',
       this.fire, this.tesisEf});
 
   bool get netBruttenBuyuk => brut != null && netKg > brut! + 0.0001;
+  bool get ozel => tip == 'ozel';
+  String get tipAdi => ozel ? 'Müşteriye özel' : 'OEM';
+
+  /// Listede gösterilecek kısa etiket: "OEM" ya da "Özel · ATRADI".
+  String get tipEtiketi => ozel ? 'Özel · ${sahipAd ?? 'sahip yok'}' : 'OEM';
 
   factory Urun.fromRow(Satir r) => Urun(
         id: r['id'] as int,
         ad: s(r['ad']),
-        musteriId: r['musteri_id'] as int?,
-        musteriAd: r['musteri_ad'] as String?,
+        tip: s(r['tip']).isEmpty ? 'oem' : s(r['tip']),
+        sahipGrupId: r['sahip_grup_id'] as int?,
+        sahipAd: r['sahip_ad'] as String?,
         brut: dN(r['brut_kg']),
         gtip: s(r['gtip']),
         notu: s(r['notu']),
@@ -218,5 +253,61 @@ class Kaplama {
         renk: s(r['renk']),
         uygulayan: s(r['uygulayan']),
         notu: s(r['notu']),
+      );
+}
+
+/// Fatura bazında satış satırı. tarih: YYYY-MM-DD.
+class Sevkiyat {
+  int? id;
+  String tarih;
+  int? musteriId;
+  int urunId;
+  double adet;
+  String fatura;
+  String notu;
+  // gösterim
+  String urunAd;
+  String urunTip;
+  int? sahipGrupId;
+  String? sahipAd;
+  String? musteriAd;
+  int? musteriGrupId;
+  String? grupAd;
+
+  Sevkiyat({
+    this.id,
+    required this.tarih,
+    this.musteriId,
+    required this.urunId,
+    required this.adet,
+    this.fatura = '',
+    this.notu = '',
+    this.urunAd = '',
+    this.urunTip = 'oem',
+    this.sahipGrupId,
+    this.sahipAd,
+    this.musteriAd,
+    this.musteriGrupId,
+    this.grupAd,
+  });
+
+  /// Özel ürün, sahibi olmayan bir gruba satılmış mı?
+  bool get yanlisFirma => urunTip == 'ozel' && musteriId != null && sahipGrupId != null && musteriGrupId != sahipGrupId;
+
+  factory Sevkiyat.fromRow(Satir r) => Sevkiyat(
+        id: r['id'] as int,
+        tarih: s(r['tarih']),
+        musteriId: r['musteri_id'] as int?,
+        urunId: r['urun_id'] as int,
+        adet: d(r['adet']),
+        fatura: s(r['fatura']),
+        notu: s(r['notu']),
+        urunAd: s(r['urun_ad']),
+        urunTip: s(r['urun_tip']),
+        sahipGrupId: r['sahip_grup_id'] as int?,
+        sahipAd: r['sahip_ad'] as String?,
+        musteriAd: r['musteri_ad'] as String?,
+        musteriGrupId: r['musteri_grup_id'] as int?,
+        grupAd: r['grup_ad'] as String?,
       );
 }

@@ -2,7 +2,7 @@
 
 **Ürün reçetelerinden CN kodu bazında malzeme tüketimi: CBAM raporlamasına hazır veri.**
 
-![sürüm](https://img.shields.io/badge/sürüm-0.5.0-34557A)
+![sürüm](https://img.shields.io/badge/sürüm-0.6.0-34557A)
 ![platform](https://img.shields.io/badge/platform-Windows-0078D6)
 ![flutter](https://img.shields.io/badge/Flutter-3.22%2B-02569B?logo=flutter)
 ![veritabanı](https://img.shields.io/badge/veritabanı-SQLite-003B57?logo=sqlite)
@@ -24,8 +24,8 @@ girdilerinin (öncül mallar) müşteri ve ürün bazında dökümünü verir. S
 | 🧾 **Ürün reçetesi** | Malzemeyi aramalı listeden seç, 1 ürün için miktarı gir. Net ağırlık ile brüt ağırlığı otomatik karşılaştırır. |
 | 🏷️ **Malzeme → CN kodu** | Her malzemeye 8 haneli CN kodu bağlanır. Kodlar ayrı listede tutulur, kontrol edilenler "onaylı" işaretlenir. |
 | 🎨 **Yüzey işlem / kaplama** | Galvaniz, toz boya, eloksal vb. Ürün başına kg ve m², renk/RAL, kalınlık, uygulayan (kendi tesis ya da fason). |
-| 🏢 **Müşteriler** | Aramalı müşteri seçici. Müşteriden tek tıkla o müşterinin ürünlerine geçiş. |
-| 📅 **Yıllık satış adetleri** | Yazdığın anda kaydedilir. Önceki yıldan kopyalanabilir. Ürün sayfası ile satış satırı arasında iki yönlü geçiş. |
+| 🏢 **Müşteri grubu ve firma** | Firma = fatura kesilen tüzel kişi (EORI), grup = ana müşteri. Ürün OEM ya da bir grubun özel ürünü. |
+| 🧾 **Fatura bazında satışlar** | Tarih, fatura no, firma, ürün, adet. Aynı ürün farklı firmalara gidince raporlar firma bazında doğru bölünür. Özel ürün yanlış firmaya girilirse uyarır. |
 | 🌍 **Gömülü emisyon** | CN koduna varsayılan, malzemeye tedarikçiye özel emisyon değeri (doğrudan / dolaylı). Ürün başına öncül + tesis emisyonu ve SEE (tCO₂e/t). |
 | ✂️ **Fire** | Malzeme ya da ürün bazında %. Tüketim ve emisyon brüt (fireli) miktar üzerinden. |
 | 📦 **Müşteri veri paketi** | Tek müşteri için ithalatçıya gönderilecek sade Excel: ürün, GTİP, adet, CN bazında tüketim ve emisyon. |
@@ -41,7 +41,7 @@ girdilerinin (öncül mallar) müşteri ve ürün bazında dökümünü verir. S
 
 ```
 Brüt tüketim (1 ürün)      =  net reçete miktarı × (1 + fire / 100)
-Yıllık tüketim (CN kodu)   =  Σ  brüt tüketim × yıllık satış adedi
+Yıllık tüketim (CN kodu)   =  Σ  brüt tüketim × o yılın satış satırlarındaki adet
 Öncül emisyon (kgCO₂e)     =  Σ  brüt tüketim (kg) × emisyon değeri (tCO₂e/t)
 Tesis emisyonu (kgCO₂e)    =  ürün net kg × tesis emisyonu (tCO₂e/t ürün)
 SEE (tCO₂e/t ürün)         =  (öncül + tesis) / ürün net kg
@@ -110,11 +110,11 @@ tools/gen_seed.py        # Excel BOM dosyasından seed.json üretir
 **Veri modeli**
 
 ```
-cn_kodlari ◄── malzemeler ◄── recete ──► urunler ──► musteriler
-(emisyon)      (fire, emisyon)             ▲  (fire, tesis emisyonu)
-                         satislar (yıl, adet) ┤
-                         kaplamalar ──────────┤
-                         degisiklikler ───────┘
+cn_kodlari ◄── malzemeler ◄── recete ──► urunler ──(özel ise sahip)──► gruplar
+(emisyon)      (fire, emisyon)             ▲  (tip, fire, tesis emisyonu)       ▲
+                         kaplamalar ──────────┤                                  │
+                         degisiklikler ───────┤                                  │
+     sevkiyatlar (tarih, fatura, adet) ───────┴──────► musteriler (firma, EORI) ─┘
 ```
 
 ## CN kodları hakkında
@@ -130,7 +130,8 @@ Ayrıntılar için [CHANGELOG.md](CHANGELOG.md).
 
 | Sürüm | Öne çıkanlar |
 |---|---|
-| **0.5.0** | Gömülü emisyon, fire, müşteri veri paketi, değişiklik geçmişi, özet panosu, sabit veritabanı konumu |
+| **0.6.0** | OEM / müşteriye özel ürün, müşteri grubu ve firma, fatura bazında satışlar |
+| 0.5.0 | Gömülü emisyon, fire, müşteri veri paketi, değişiklik geçmişi, özet panosu, sabit veritabanı konumu |
 | 0.4.1 | Raporlarda müşteri filtresi |
 | 0.4.0 | Koyu tema, tema seçici |
 | 0.3.0 | Satışlar ↔ Ürünler geçişi, anlık satış kaydı, aramalı müşteri seçici, kaplama modülü, yeni arayüz |

@@ -15,7 +15,7 @@ class UrunlerEkrani extends StatefulWidget {
 
 class _UrunlerEkraniState extends State<UrunlerEkrani> {
   List<Urun> _hepsi = [];
-  List<Musteri> _musteriler = [];
+  List<Grup> _gruplar = [];
   String _ara = '';
   int? _secili;
   final _kaydirma = ScrollController();
@@ -46,30 +46,34 @@ class _UrunlerEkraniState extends State<UrunlerEkrani> {
     _kaydirma.jumpTo(hedef);
   }
 
+  Set<int> _grubunUrunleri = {};
+
   void _yukle() => setState(() {
         _hepsi = Db.i.urunListe();
-        _musteriler = Db.i.musteriListe();
+        _gruplar = Db.i.grupListe();
+        final g = _grup;
+        _grubunUrunleri = (g == null || g == -1) ? {} : Db.i.grubunUrunleri(g);
       });
 
-  int? get _musteri => urunMusteriFiltresi.value;
+  int? get _grup => urunGrupFiltresi.value;
 
   String get _filtreMetni {
-    final m = _musteri;
-    if (m == null) return 'Tüm müşteriler';
-    if (m == -1) return 'Müşterisi olmayanlar';
-    for (final x in _musteriler) {
-      if (x.id == m) return x.ad;
+    final g = _grup;
+    if (g == null) return 'Tüm ürünler';
+    if (g == -1) return 'OEM ürünler';
+    for (final x in _gruplar) {
+      if (x.id == g) return x.ad;
     }
-    return 'Tüm müşteriler';
+    return 'Tüm ürünler';
   }
 
   List<Urun> get _liste {
     final parcalar = _ara.toLowerCase().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
-    final m = _musteri;
+    final g = _grup;
     return _hepsi.where((u) {
-      if (m == -1 && u.musteriId != null) return false;
-      if (m != null && m != -1 && u.musteriId != m) return false;
-      final metin = '${u.ad} ${u.musteriAd ?? ''} ${u.gtip}'.toLowerCase();
+      if (g == -1 && u.ozel) return false;
+      if (g != null && g != -1 && !_grubunUrunleri.contains(u.id)) return false;
+      final metin = '${u.ad} ${u.tipEtiketi} ${u.gtip}'.toLowerCase();
       return parcalar.every(metin.contains);
     }).toList();
   }
@@ -77,8 +81,9 @@ class _UrunlerEkraniState extends State<UrunlerEkrani> {
   Future<void> _yeni() async {
     final ad = await metinSor(context, 'Yeni ürün', 'Ürün adı');
     if (ad == null || ad.isEmpty) return;
-    final m = _musteri;
-    _secili = Db.i.urunKaydet(Urun(ad: ad, musteriId: (m == null || m == -1) ? null : m));
+    final g = _grup;
+    final ozel = g != null && g != -1;
+    _secili = Db.i.urunKaydet(Urun(ad: ad, tip: ozel ? 'ozel' : 'oem', sahipGrupId: ozel ? g : null));
     _yukle();
   }
 
@@ -109,12 +114,12 @@ class _UrunlerEkraniState extends State<UrunlerEkrani> {
               AramaKutusu(ipucu: 'Ürün ara', onChanged: (v) => setState(() => _ara = v)),
               const SizedBox(height: 8),
               SecimAlani(
-                etiket: 'Müşteri',
+                etiket: 'Grup / tip',
                 metin: _filtreMetni,
                 onTap: () async {
-                  final s = await musteriSec(context, secili: _musteri, filtre: true);
+                  final s = await grupSec(context, secili: _grup, filtre: true);
                   if (s == null) return;
-                  urunMusteriFiltresi.value = s.id;
+                  urunGrupFiltresi.value = s.id;
                   _secili = null;
                   _yukle();
                 },
@@ -150,7 +155,7 @@ class _UrunlerEkraniState extends State<UrunlerEkrani> {
                         selected: u.id == _secili,
                         title: Text(u.ad, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500)),
                         subtitle: Text(
-                          [u.musteriAd ?? 'Müşteri yok', u.brut == null ? '—' : '${fmtK(u.brut)} kg', if (u.kaplama.isNotEmpty) u.kaplama.replaceAll(',', ', ')].join(' · '),
+                          [u.tipEtiketi, u.brut == null ? '—' : '${fmtK(u.brut)} kg', if (u.kaplama.isNotEmpty) u.kaplama.replaceAll(',', ', ')].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -206,8 +211,10 @@ class _UrunDetayState extends State<UrunDetay> {
   Urun? _u;
   List<ReceteSatir> _satirlar = [];
   List<Kaplama> _kaplamalar = [];
-  List<Musteri> _musteriler = [];
-  int? _musteriId;
+  String _tip = 'oem';
+  int? _sahipGrupId;
+  List<Grup> _gruplar = [];
+  List<Sevkiyat> _satislar = [];
   bool _kirli = false;
   double? _satis;
   final _ad = TextEditingController();
@@ -233,7 +240,8 @@ class _UrunDetayState extends State<UrunDetay> {
       _kaplamalar = Db.i.kaplamalar(widget.urunId);
       _satis = Db.i.satisAdet(widget.urunId, seciliYil.value);
       _gecmis = Db.i.degisiklikler(urunId: widget.urunId, limit: 50);
-      _musteriler = Db.i.musteriListe();
+      _gruplar = Db.i.grupListe();
+      _satislar = Db.i.sevkiyatListe(urun: widget.urunId);
       if (u != null && alanlar) {
         _ad.text = u.ad;
         _brut.text = u.brut == null ? '' : fmtK(u.brut);
@@ -241,7 +249,8 @@ class _UrunDetayState extends State<UrunDetay> {
         _tesisEf.text = u.tesisEf == null ? '' : fmtK(u.tesisEf);
         _gtip.text = u.gtip;
         _not.text = u.notu;
-        _musteriId = u.musteriId;
+        _tip = u.tip;
+        _sahipGrupId = u.sahipGrupId;
         _kirli = false;
       }
     });
@@ -267,6 +276,7 @@ class _UrunDetayState extends State<UrunDetay> {
     final brut = sayiAlani(_brut, 'Brüt ağırlık', hatalar);
     final fire = sayiAlani(_fire, 'Fire', hatalar);
     final tesisEf = sayiAlani(_tesisEf, 'Tesis emisyonu', hatalar);
+    if (_tip == 'ozel' && _sahipGrupId == null) hatalar.add('Müşteriye özel üründe sahip grubu seçilmeli');
     if (hatalar.isNotEmpty) {
       bildir(context, hatalar.join(', '));
       return;
@@ -278,7 +288,8 @@ class _UrunDetayState extends State<UrunDetay> {
       ..tesisEf = tesisEf
       ..gtip = _gtip.text.trim()
       ..notu = _not.text.trim()
-      ..musteriId = _musteriId;
+      ..tip = _tip
+      ..sahipGrupId = _tip == 'ozel' ? _sahipGrupId : null;
     Db.i.urunKaydet(u);
     bildir(context, 'Kaydedildi.');
     _kirli = false;
@@ -287,8 +298,12 @@ class _UrunDetayState extends State<UrunDetay> {
 
   Future<void> _sil() async {
     if (!await onayla(context, '"${_u!.ad}" ve reçetesi silinsin mi?')) return;
-    Db.i.urunSil(widget.urunId);
-    widget.onSilindi();
+    try {
+      Db.i.urunSil(widget.urunId);
+      widget.onSilindi();
+    } catch (e) {
+      if (mounted) bildir(context, e.toString().replaceFirst('Exception: ', ''));
+    }
   }
 
   Future<void> _kopyala() async {
@@ -297,21 +312,34 @@ class _UrunDetayState extends State<UrunDetay> {
     widget.onKopyalandi(Db.i.urunKopyala(widget.urunId, ad));
   }
 
-  String get _musteriAdi {
-    for (final m in _musteriler) {
-      if (m.id == _musteriId) return m.ad;
+  String get _sahipAdi {
+    for (final g in _gruplar) {
+      if (g.id == _sahipGrupId) return g.ad;
     }
-    return '—';
+    return 'Grup seç';
   }
 
-  Future<void> _musteriSec() async {
-    final s = await musteriSec(context, secili: _musteriId);
-    if (s == null) return;
+  Future<void> _sahipSec() async {
+    final s = await grupSec(context, secili: _sahipGrupId);
+    if (s == null || s.id == null) return;
     setState(() {
-      _musteriler = Db.i.musteriListe();
-      if (s.id != _musteriId) _kirli = true;
-      _musteriId = s.id;
+      if (s.id != _sahipGrupId) _kirli = true;
+      _sahipGrupId = s.id;
     });
+  }
+
+  Future<void> _satisEkle() async {
+    final u = _u;
+    if (u == null) return;
+    if (_kirli) {
+      bildir(context, 'Önce ürün bilgilerini kaydet.');
+      return;
+    }
+    if (await sevkiyatDuzenle(context, urun: u)) _degisti();
+  }
+
+  Future<void> _satisDuzenle(Sevkiyat v) async {
+    if (await sevkiyatDuzenle(context, v: v)) _degisti();
   }
 
   /// Ürün firesini brüt ve net ağırlıktan hesaplar: (brüt − net) / net × 100.
@@ -444,7 +472,7 @@ class _UrunDetayState extends State<UrunDetay> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(u.ad, style: t.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 2),
-              Text([u.musteriAd ?? 'Müşteri yok', if (u.gtip.isNotEmpty) 'GTİP ${u.gtip}'].join(' · '), style: t.bodySmall),
+              Text([u.tipEtiketi, if (u.gtip.isNotEmpty) 'GTİP ${u.gtip}'].join(' · '), style: t.bodySmall),
             ]),
           ),
           if (_kirli) Padding(padding: const EdgeInsets.only(right: 8), child: Etiket('Kaydedilmedi', renk: kRenkUyari)),
@@ -515,10 +543,19 @@ class _UrunDetayState extends State<UrunDetay> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Wrap(spacing: 10, runSpacing: 10, children: [
                   SizedBox(width: 420, child: metinAlani(_ad, 'Ürün adı', onChanged: _alanDegisti)),
-                  SizedBox(
-                    width: 290,
-                    child: SecimAlani(etiket: 'Müşteri', metin: _musteriAdi, onTap: _musteriSec),
+                  SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(value: 'oem', label: Text('OEM'), icon: Icon(Icons.public, size: 16)),
+                      ButtonSegment(value: 'ozel', label: Text('Müşteriye özel'), icon: Icon(Icons.lock_outline, size: 16)),
+                    ],
+                    selected: {_tip},
+                    onSelectionChanged: (s) => setState(() {
+                      _tip = s.first;
+                      _kirli = true;
+                    }),
                   ),
+                  if (_tip == 'ozel')
+                    SizedBox(width: 260, child: SecimAlani(etiket: 'Sahip grup *', metin: _sahipAdi, onTap: _sahipSec)),
                   SizedBox(
                     width: 140,
                     child: metinAlani(_brut, 'Brüt ağırlık', sonEk: 'kg', onChanged: (v) {
@@ -653,6 +690,43 @@ class _UrunDetayState extends State<UrunDetay> {
                                 _degisti();
                               }),
                             ]),
+                          ]),
+                      ],
+                    ),
+            ),
+            const SizedBox(height: 14),
+            Kart(
+              baslik: 'Satışlar (faturalar) · ${_satislar.length} satır · toplam ${fmtK(_satislar.fold<double>(0, (a, v) => a + v.adet))} adet',
+              sag: [
+                FilledButton.tonalIcon(onPressed: _satisEkle, icon: const Icon(Icons.add, size: 18), label: const Text('Satış ekle')),
+              ],
+              child: _satislar.isEmpty
+                  ? Padding(padding: const EdgeInsets.all(12), child: Text('Bu ürüne henüz satış girilmemiş.', style: t.bodySmall))
+                  : Table(
+                      columnWidths: const {
+                        0: FixedColumnWidth(100),
+                        1: FixedColumnWidth(110),
+                        2: FlexColumnWidth(2),
+                        3: FixedColumnWidth(90),
+                        4: FixedColumnWidth(40),
+                      },
+                      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                      children: [
+                        _satir([_bas('Tarih'), _bas('Fatura'), _bas('Firma'), _bas('Adet', sag: true), const SizedBox()], baslik: true),
+                        for (final v in _satislar.take(30))
+                          _satir([
+                            Text(tarihGoster(v.tarih)),
+                            Text(v.fatura.isEmpty ? '—' : v.fatura, style: t.bodySmall),
+                            Row(children: [
+                              if (v.yanlisFirma)
+                                const Padding(
+                                  padding: EdgeInsets.only(right: 4),
+                                  child: Tooltip(message: 'Özel ürün, sahibi olmayan firmaya', child: Icon(Icons.warning_amber_rounded, size: 16, color: kRenkUyari)),
+                                ),
+                              Expanded(child: Text(v.musteriAd ?? '(firma yok)', overflow: TextOverflow.ellipsis)),
+                            ]),
+                            Text(fmtK(v.adet), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            _kucukDugme(Icons.edit_outlined, 'Düzenle', () => _satisDuzenle(v)),
                           ]),
                       ],
                     ),

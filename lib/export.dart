@@ -46,7 +46,7 @@ Future<String> excelAktar(int yil, {int? musteri, String musteriAdi = 'Tüm mü�
   final ilk = 'Ürün-CN $yil';
 
   _sayfa(x, ilk, const [
-    ('urun', 'Ürün'), ('musteri', 'Müşteri'), ('gtip', 'Ürün GTİP'), ('adet', 'Adet'),
+    ('urun', 'Ürün'), ('musteri', 'Firma'), ('gtip', 'Ürün GTİP'), ('adet', 'Adet'),
     ('cn', 'CN kodu'), ('cn_aciklama', 'CN açıklama'), ('kapsam', 'CBAM kapsamı'), ('birim', 'Birim'),
     ('birim_miktar', '1 ürün net'), ('birim_brut', '1 ürün brüt'), ('toplam', 'Yıllık net'), ('toplam_brut', 'Yıllık brüt'),
   ], db.raporUrunCn(yil, musteri));
@@ -60,7 +60,7 @@ Future<String> excelAktar(int yil, {int? musteri, String musteriAdi = 'Tüm mü�
   ], db.raporCnOzet(yil, musteri));
 
   _sayfa(x, 'Müşteri-CN $yil', const [
-    ('musteri', 'Müşteri'), ('cn', 'CN kodu'), ('aciklama', 'Açıklama'), ('birim', 'Birim'),
+    ('musteri', 'Firma'), ('cn', 'CN kodu'), ('aciklama', 'Açıklama'), ('birim', 'Birim'),
     ('toplam', 'Yıllık net'), ('toplam_brut', 'Yıllık brüt'), ('ton', 'Brüt ton'),
     ('em_d', 'Doğrudan tCO2e'), ('em_i', 'Dolaylı tCO2e'),
   ], db.raporMusteriCn(yil, musteri));
@@ -68,7 +68,7 @@ Future<String> excelAktar(int yil, {int? musteri, String musteriAdi = 'Tüm mü�
   _sayfa(x, 'Emisyon $yil', _emisyonKolonlari, db.raporEmisyon(yil, musteri));
 
   _sayfa(x, 'Ürün-Malzeme $yil', const [
-    ('urun', 'Ürün'), ('musteri', 'Müşteri'), ('adet', 'Adet'), ('malzeme', 'Malzeme'), ('grup', 'Grup'),
+    ('urun', 'Ürün'), ('musteri', 'Firma'), ('adet', 'Adet'), ('malzeme', 'Malzeme'), ('grup', 'Grup'),
     ('cn', 'CN kodu'), ('birim', 'Birim'), ('fire', 'Fire %'), ('birim_miktar', '1 ürün net'), ('birim_brut', '1 ürün brüt'),
     ('toplam', 'Yıllık net'), ('toplam_brut', 'Yıllık brüt'), ('ef_d', 'Doğrudan tCO2e/t'), ('ef_i', 'Dolaylı tCO2e/t'),
     ('ef_kaynak', 'Emisyon kaynağı'), ('em_d_kg', 'Doğrudan kgCO2e / ürün'), ('em_i_kg', 'Dolaylı kgCO2e / ürün'),
@@ -76,7 +76,7 @@ Future<String> excelAktar(int yil, {int? musteri, String musteriAdi = 'Tüm mü�
   ], db.raporUrunMalzeme(yil, musteri));
 
   _sayfa(x, 'Kaplamalar $yil', const [
-    ('urun', 'Ürün'), ('musteri', 'Müşteri'), ('adet', 'Adet'), ('tur', 'İşlem'), ('malzeme', 'Kaplama malzemesi'),
+    ('urun', 'Ürün'), ('musteri', 'Firma'), ('adet', 'Adet'), ('tur', 'İşlem'), ('malzeme', 'Kaplama malzemesi'),
     ('renk', 'Renk / RAL'), ('kalinlik', 'Kalınlık'), ('uygulayan', 'Uygulayan'), ('kg_birim', 'kg / ürün'),
     ('kg_toplam', 'Yıllık kg'), ('m2_birim', 'm² / ürün'), ('m2_toplam', 'Yıllık m²'),
   ], db.raporKaplama(yil, musteri));
@@ -91,23 +91,23 @@ Future<String> excelAktar(int yil, {int? musteri, String musteriAdi = 'Tüm mü�
   final n = DateTime.now();
   _sayfa(x, 'Bilgi', const [('alan', 'Alan'), ('deger', 'Değer')], [
     {'alan': 'Yıl', 'deger': yil},
-    {'alan': 'Müşteri filtresi', 'deger': musteriAdi},
+    {'alan': 'Firma filtresi', 'deger': musteriAdi},
     {'alan': 'Not', 'deger': 'Rapor sayfaları (yıl adlı olanlar) filtreye göre; diğer sayfalar tüm veridir.'},
     {'alan': 'Oluşturma', 'deger': '${n.day}.${n.month}.${n.year} ${n.hour}:${n.minute.toString().padLeft(2, '0')}'},
   ]);
 
   _sayfa(x, 'Reçeteler', const [
-    ('urun', 'Ürün'), ('musteri', 'Müşteri'), ('brut', 'Brüt kg'), ('malzeme', 'Malzeme'), ('grup', 'Grup'),
+    ('urun', 'Ürün'), ('tip', 'Tip'), ('sahip', 'Sahip grup'), ('brut', 'Brüt kg'), ('malzeme', 'Malzeme'), ('grup', 'Malzeme grubu'),
     ('cn', 'CN kodu'), ('birim', 'Birim'), ('miktar', 'Miktar (1 ürün)'),
   ], db.tumReceteler());
 
   _sayfa(x, 'Ürünler', const [
-    ('ad', 'Ürün'), ('musteri', 'Müşteri'), ('brut', 'Brüt kg'), ('net', 'Net kg (malzeme toplamı)'),
+    ('ad', 'Ürün'), ('tip', 'Tip'), ('sahip', 'Sahip grup'), ('brut', 'Brüt kg'), ('net', 'Net kg (malzeme toplamı)'),
     ('fire', 'Fire % (ürün)'), ('tesis', 'Tesis emisyonu tCO2e/t'), ('gtip', 'GTİP'), ('notu', 'Not'),
   ], [
     for (final u in db.urunListe())
       {
-        'ad': u.ad, 'musteri': u.musteriAd, 'brut': u.brut, 'net': u.netKg, 'fire': u.fire, 'tesis': u.tesisEf,
+        'ad': u.ad, 'tip': u.tipAdi, 'sahip': u.ozel ? (u.sahipAd ?? '') : '', 'brut': u.brut, 'net': u.netKg, 'fire': u.fire, 'tesis': u.tesisEf,
         'gtip': u.gtip, 'notu': u.notu,
       },
   ]);
@@ -139,11 +139,21 @@ Future<String> excelAktar(int yil, {int? musteri, String musteriAdi = 'Tüm mü�
       },
   ]);
 
-  _sayfa(x, 'Müşteriler', const [('ad', 'Müşteri'), ('ulke', 'Ülke'), ('urun', 'Ürün sayısı')], [
-    for (final m in db.musteriListe()) {'ad': m.ad, 'ulke': m.ulke, 'urun': m.urunSayisi},
+  _sayfa(x, 'Müşteriler', const [
+    ('grup', 'Grup'), ('ad', 'Firma'), ('ulke', 'Ülke'), ('eori', 'EORI'), ('ozel', 'Grubun özel ürünleri'),
+    ('urun', 'Satılan ürün'), ('fatura', 'Satış satırı'),
+  ], [
+    for (final m in db.musteriListe())
+      {
+        'grup': m.grupAd, 'ad': m.ad, 'ulke': m.ulke, 'eori': m.eori, 'ozel': m.ozelUrun, 'urun': m.urunSayisi,
+        'fatura': m.faturaSatiri,
+      },
   ]);
 
-  _sayfa(x, 'Satışlar', const [('yil', 'Yıl'), ('urun', 'Ürün'), ('musteri', 'Müşteri'), ('adet', 'Adet')], db.tumSatislar());
+  _sayfa(x, 'Satışlar', const [
+    ('tarih', 'Tarih'), ('fatura', 'Fatura'), ('firma', 'Firma'), ('grup', 'Grup'), ('urun', 'Ürün'), ('tip', 'Tip'),
+    ('adet', 'Adet'), ('notu', 'Not'),
+  ], db.tumSevkiyatlar());
 
   _sayfa(x, 'Değişiklik Geçmişi', _gecmisKolonlari, db.degisiklikler(limit: 100000));
 
@@ -151,7 +161,7 @@ Future<String> excelAktar(int yil, {int? musteri, String musteriAdi = 'Tüm mü�
 }
 
 const List<_K> _emisyonKolonlari = [
-  ('urun', 'Ürün'), ('musteri', 'Müşteri'), ('gtip', 'Ürün GTİP'), ('adet', 'Adet'), ('net_kg', '1 ürün net kg'),
+  ('urun', 'Ürün'), ('musteri', 'Firma'), ('gtip', 'Ürün GTİP'), ('adet', 'Adet'), ('net_kg', '1 ürün net kg'),
   ('brut_tuketim_kg', 'Brüt malzeme tüketimi kg / ürün'), ('kapsam_kg', 'CBAM kapsamı malzeme kg / ürün'),
   ('oncul_d_kg', 'Öncül doğrudan kgCO2e / ürün'), ('oncul_i_kg', 'Öncül dolaylı kgCO2e / ürün'),
   ('tesis_kg', 'Tesis doğrudan kgCO2e / ürün'), ('toplam_d_kg', 'Toplam doğrudan kgCO2e / ürün'),
@@ -192,8 +202,10 @@ Future<String> musteriPaketi(int yil, int musteriId) async {
   const ilk = 'Özet';
   final n = DateTime.now();
   _sayfa(x, ilk, const [('alan', 'Alan'), ('deger', 'Değer')], [
-    {'alan': 'Müşteri', 'deger': mus.ad},
+    {'alan': 'Firma (ithalatçı)', 'deger': mus.ad},
+    {'alan': 'Grup', 'deger': mus.grupAd},
     {'alan': 'Ülke', 'deger': mus.ulke},
+    {'alan': 'EORI', 'deger': mus.eori},
     {'alan': 'Dönem (yıl)', 'deger': yil},
     {'alan': 'Ürün çeşidi', 'deger': emisyon.length},
     {'alan': 'Toplam adet', 'deger': top('adet')},
@@ -216,6 +228,13 @@ Future<String> musteriPaketi(int yil, int musteriId) async {
     ('see_d', 'SEE doğrudan tCO2e/t'), ('see_i', 'SEE dolaylı tCO2e/t'), ('yil_d_t', 'Toplam doğrudan tCO2e'),
     ('yil_i_t', 'Toplam dolaylı tCO2e'), ('eksik', 'Eksik emisyon değeri'),
   ], emisyon);
+
+  _sayfa(x, 'Faturalar', const [
+    ('tarih', 'Tarih'), ('fatura', 'Fatura'), ('urun', 'Ürün'), ('adet', 'Adet'),
+  ], [
+    for (final v in db.sevkiyatListe(yil: yil, musteri: musteriId).reversed)
+      {'tarih': tarihGoster(v.tarih), 'fatura': v.fatura, 'urun': v.urunAd, 'adet': v.adet},
+  ]);
 
   _sayfa(x, 'CN tüketimi', const [
     ('urun', 'Ürün'), ('adet', 'Adet'), ('cn', 'Öncül CN kodu'), ('cn_aciklama', 'Açıklama'), ('kapsam', 'CBAM kapsamı'),

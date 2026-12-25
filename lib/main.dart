@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'db.dart';
 import 'export.dart';
@@ -41,6 +42,13 @@ class CbamBomApp extends StatelessWidget {
           theme: acikTema(),
           darkTheme: koyuTema(),
           themeMode: mod,
+          locale: const Locale('tr', 'TR'),
+          supportedLocales: const [Locale('tr', 'TR'), Locale('en', 'US')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           // Veritabanı değişince (başka dosya açma / taşıma) tüm ekranlar baştan kurulur.
           home: ValueListenableBuilder<int>(
             valueListenable: veriSurumu,
@@ -131,7 +139,7 @@ class _AnaKabukState extends State<AnaKabuk> {
                 child: NavigationRail(
                   selectedIndex: sayfa,
                   onDestinationSelected: (i) {
-                    if (i == kSayfaUrunler) urunMusteriFiltresi.value = null;
+                    if (i == kSayfaUrunler) urunGrupFiltresi.value = null;
                     aktifSayfa.value = i;
                   },
                   leading: Padding(

@@ -18,8 +18,9 @@ const kSayfaSatislar = 5;
 /// Veritabanı dosyası değişince artırılır; tüm ekranlar yeniden kurulur.
 final ValueNotifier<int> veriSurumu = ValueNotifier<int>(0);
 
-/// Ürünler ekranının müşteri filtresi: null = tümü, -1 = müşterisi olmayanlar.
-final ValueNotifier<int?> urunMusteriFiltresi = ValueNotifier<int?>(null);
+/// Ürünler ekranının grup filtresi: null = tümü, -1 = OEM ürünler, aksi halde grup id
+/// (grubun özel ürünleri + o grubun firmalarına satılmış ürünler).
+final ValueNotifier<int?> urunGrupFiltresi = ValueNotifier<int?>(null);
 
 /// Ürünler ekranı açılınca seçilecek ürün (bir kez okunup sıfırlanır).
 final ValueNotifier<int?> acilacakUrun = ValueNotifier<int?>(null);
@@ -29,7 +30,7 @@ final ValueNotifier<int?> satistaOdak = ValueNotifier<int?>(null);
 
 /// Ürünler ekranında verilen ürünü açar (müşteri filtresi kaldırılır ki ürün listede görünsün).
 void urunSayfasinaGit(int urunId) {
-  urunMusteriFiltresi.value = null;
+  urunGrupFiltresi.value = null;
   acilacakUrun.value = urunId;
   aktifSayfa.value = kSayfaUrunler;
 }
@@ -40,9 +41,9 @@ void satislaraGit(int urunId) {
   aktifSayfa.value = kSayfaSatislar;
 }
 
-/// Ürünler ekranını verilen müşteriye filtreli açar.
-void urunlereGit(int? musteriId) {
-  urunMusteriFiltresi.value = musteriId;
+/// Ürünler ekranını verilen gruba filtreli açar.
+void urunlereGit(int? grupId) {
+  urunGrupFiltresi.value = grupId;
   aktifSayfa.value = kSayfaUrunler;
 }
 

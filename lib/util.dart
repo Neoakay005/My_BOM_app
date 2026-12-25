@@ -57,3 +57,39 @@ String zamanDamgasi() {
 double d(Object? v) => v == null ? 0 : (v as num).toDouble();
 double? dN(Object? v) => v == null ? null : (v as num).toDouble();
 String s(Object? v) => v?.toString() ?? '';
+
+// ------------------------------------------------------------------ tarih (veritabanında YYYY-MM-DD)
+String _iki(int v) => v.toString().padLeft(2, '0');
+
+String tarihIso(DateTime t) => '${t.year}-${_iki(t.month)}-${_iki(t.day)}';
+
+/// "2025-03-14" -> "14.03.2025"
+String tarihGoster(String iso) {
+  final p = iso.split('-');
+  return p.length == 3 ? '${p[2]}.${p[1]}.${p[0]}' : iso;
+}
+
+/// "14.03.2025", "14.3.25", "14/03/2025" ya da "2025-03-14" -> "2025-03-14". Geçersizse null.
+String? tarihOku(String metin) {
+  final t = metin.trim();
+  if (t.isEmpty) return null;
+  final iso = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})$').firstMatch(t);
+  int? g, a, y;
+  if (iso != null) {
+    y = int.parse(iso.group(1)!);
+    a = int.parse(iso.group(2)!);
+    g = int.parse(iso.group(3)!);
+  } else {
+    final m = RegExp(r'^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$').firstMatch(t);
+    if (m == null) return null;
+    g = int.parse(m.group(1)!);
+    a = int.parse(m.group(2)!);
+    y = int.parse(m.group(3)!);
+    if (y < 100) y += 2000;
+  }
+  final dt = DateTime(y, a, g);
+  if (dt.year != y || dt.month != a || dt.day != g) return null; // 31.02 gibi
+  return tarihIso(dt);
+}
+
+DateTime? tarihDt(String iso) => DateTime.tryParse(iso);

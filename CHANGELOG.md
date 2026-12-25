@@ -1,5 +1,16 @@
 # Değişiklikler
 
+## 0.6.0
+- **Ürün tipi:** OEM (her firmaya satılır) ya da Müşteriye özel (sahibi bir müşteri grubu).
+- **Müşteri grubu ve firma:** firma = fatura kesilen tüzel kişi (EORI alanıyla); grup = ana müşteri. Özel ürün gruba aittir, gruptaki her firmaya satılabilir.
+- **Fatura bazında satışlar:** her satır tarih + fatura no + firma + ürün + adet. "Kaydet ve yeni satır" ile aynı faturanın satırları hızlı girilir; özel ürün başka gruptaki firmaya girilirse uyarır (engellemez).
+- Raporlar artık satış satırlarından hesaplanır: aynı ürün iki firmaya gittiyse her firma kendi adediyle görünür.
+- Ürün sayfasında ürünün satışları listesi ve "Satış ekle"; Satışlar ekranında firma / ürün filtresi, ürün adından ürün sayfasına geçiş.
+- Müşteri veri paketine "Faturalar" sayfası eklendi.
+- Uyarılar: firması belirtilmemiş satış, özel ürünün başka firmaya satışı, sahibi seçilmemiş özel ürün.
+- Takvim ve sistem metinleri Türkçe.
+- **Taşıma:** müşterisi olan ürünler o müşterinin grubunun özel ürünü, diğerleri OEM oldu. Her firma kendi adıyla bir gruba bağlandı. Eski yıllık adetler, ürünün müşterisine yılın son gününe tarihli satış satırı olarak aktarıldı (notu: "Yıllık toplamdan aktarıldı").
+
 ## 0.5.2
 - Malzeme kartı önce **görüntüleme** modunda açılır; değiştirmek için **Düzenle**. Vazgeç, alanları eski haline getirir.
 - **Kopyala:** malzemenin tüm bilgileri (CN, fire, emisyon, tedarikçi…) yeni bir malzeme formuna dolar; kaydedilene kadar veritabanına yazılmaz.

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../db.dart';
+import '../dialogs.dart';
+import '../models.dart';
+import '../theme.dart';
 import '../util.dart';
 import '../widgets.dart';
-import '../theme.dart';
 
+/// Fatura bazında satışlar: bir satır = bir faturadaki bir ürün.
 class SatislarEkrani extends StatefulWidget {
   const SatislarEkrani({super.key});
   @override
@@ -13,37 +16,46 @@ class SatislarEkrani extends StatefulWidget {
 
 class _SatislarEkraniState extends State<SatislarEkrani> {
   String _ara = '';
-  int? _odak;
-  final _kaydirma = ScrollController();
-  static const _satirYuksekligi = 48.0;
+  int? _firma; // null = tümü, -1 = firması belirtilmemiş
+  int? _urun;
+  String? _urunAd;
 
   @override
   void initState() {
     super.initState();
-    _odak = satistaOdak.value;
-    satistaOdak.value = null;
-    if (_odak != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final i = Db.i.satisListe(seciliYil.value).indexWhere((r) => r['id'] == _odak);
-        if (i < 0 || !_kaydirma.hasClients) return;
-        _kaydirma.jumpTo((i * _satirYuksekligi - 150).clamp(0.0, _kaydirma.position.maxScrollExtent));
-      });
+    final u = satistaOdak.value;
+    if (u != null) {
+      satistaOdak.value = null;
+      _urun = u;
+      _urunAd = Db.i.urun(u)?.ad;
     }
   }
 
-  @override
-  void dispose() {
-    _kaydirma.dispose();
-    super.dispose();
+  String get _firmaMetni {
+    final f = _firma;
+    if (f == null) return 'Tüm firmalar';
+    if (f == -1) return 'Firması belirtilmemiş';
+    return Db.i.musteriListe().where((m) => m.id == f).firstOrNull?.ad ?? 'Tüm firmalar';
   }
 
-  Future<void> _oncekiYildanKopyala(int yil) async {
-    final ok = await onayla(context, '${yil - 1} adetleri $yil yılına kopyalansın mı?\n($yil için zaten girilmiş adetlere dokunulmaz.)',
-        evet: 'Kopyala');
-    if (!ok) return;
-    final n = Db.i.satisKopyala(yil - 1, yil);
-    if (!mounted) return;
-    bildir(context, '$n ürünün adedi kopyalandı.');
+  Future<void> _firmaSec() async {
+    final s = await musteriSec(context, secili: _firma, filtre: true);
+    if (s != null) setState(() => _firma = s.id);
+  }
+
+  Future<void> _yeni() async {
+    final urun = _urun == null ? null : Db.i.urun(_urun!);
+    final firma = (_firma == null || _firma == -1) ? null : _firma;
+    if (await sevkiyatDuzenle(context, urun: urun, musteriId: firma)) setState(() {});
+  }
+
+  Future<void> _duzenle(Sevkiyat v) async {
+    if (await sevkiyatDuzenle(context, v: v)) setState(() {});
+  }
+
+  Future<void> _sil(Sevkiyat v) async {
+    if (!await onayla(context, '${tarihGoster(v.tarih)} · ${v.urunAd} · ${fmtK(v.adet)} adet\n\nBu satış satırı silinsin mi?')) return;
+    Db.i.sevkiyatSil(v.id!);
     setState(() {});
   }
 
@@ -52,172 +64,122 @@ class _SatislarEkraniState extends State<SatislarEkrani> {
     return ValueListenableBuilder<int>(
       valueListenable: seciliYil,
       builder: (context, yil, _) {
-        final hepsi = Db.i.satisListe(yil);
-        final girilen = hepsi.where((r) => r['adet'] != null).length;
+        final t = Theme.of(context).textTheme;
+        final cs = Theme.of(context).colorScheme;
+        final hepsi = Db.i.sevkiyatListe(yil: yil, musteri: _firma, urun: _urun);
         final parcalar = _ara.toLowerCase().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
-        final liste = hepsi.where((r) {
-          final metin = '${r['ad']} ${r['musteri'] ?? ''}'.toLowerCase();
+        final liste = hepsi.where((v) {
+          final metin = '${v.urunAd} ${v.fatura} ${v.musteriAd ?? ''} ${v.grupAd ?? ''} ${tarihGoster(v.tarih)} ${v.notu}'.toLowerCase();
           return parcalar.every(metin.contains);
         }).toList();
-        final kalin = Theme.of(context).textTheme.labelLarge;
+        final faturaSayisi = liste.map((v) => '${v.musteriId}|${v.fatura}|${v.tarih}').toSet().length;
+        final toplamAdet = liste.fold<double>(0, (a, v) => a + v.adet);
+        final uyari = liste.where((v) => v.yanlisFirma || v.musteriId == null).length;
+        final byId = {for (final v in liste) v.id: v};
 
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Baslik('Satış adetleri', alt: 'Yazdığın anda kaydedilir; Enter ile alt satıra geçersin. Ürün adına tıklayınca ürün sayfası açılır.', sag: [
-            OutlinedButton.icon(
-              onPressed: () => _oncekiYildanKopyala(yil),
-              icon: const Icon(Icons.content_copy, size: 18),
-              label: Text('${yil - 1} adetlerini kopyala'),
-            ),
+          Baslik('Satışlar', alt: 'Fatura bazında: her satır bir faturadaki bir ürün. Satıra tıklayınca düzenlenir.', sag: [
+            FilledButton.icon(onPressed: _yeni, icon: const Icon(Icons.add, size: 18), label: const Text('Yeni satış')),
           ]),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(children: [
+            child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               YilSecici(yil: yil, onChanged: (v) => seciliYil.value = v),
-              const SizedBox(width: 16),
-              SizedBox(width: 320, child: AramaKutusu(ipucu: 'Ürün / müşteri ara', onChanged: (v) => setState(() => _ara = v))),
-              const SizedBox(width: 16),
-              Etiket('$girilen / ${hepsi.length} ürüne adet girildi'),
+              SizedBox(width: 260, child: SecimAlani(etiket: 'Firma', metin: _firmaMetni, onTap: _firmaSec)),
+              if (_firma != null)
+                IconButton(tooltip: 'Firma filtresini kaldır', onPressed: () => setState(() => _firma = null), icon: const Icon(Icons.close, size: 18)),
+              if (_urun != null)
+                InputChip(
+                  avatar: const Icon(Icons.inventory_2_outlined, size: 16),
+                  label: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 260),
+                    child: Text('Ürün: ${_urunAd ?? ''}', overflow: TextOverflow.ellipsis),
+                  ),
+                  onDeleted: () => setState(() {
+                    _urun = null;
+                    _urunAd = null;
+                  }),
+                ),
+              SizedBox(width: 260, child: AramaKutusu(ipucu: 'Ürün, fatura, tarih ara', onChanged: (v) => setState(() => _ara = v))),
+              Etiket('${liste.length} satır · $faturaSayisi fatura · ${fmtK(toplamAdet)} adet'),
+              if (uyari > 0) Etiket('$uyari uyarı', renk: kRenkUyari),
             ]),
           ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
-            child: Row(children: [
-              Expanded(flex: 6, child: Text('Ürün', style: kalin)),
-              Expanded(flex: 3, child: Text('Müşteri', style: kalin)),
-              SizedBox(width: 160, child: Text('$yil adeti', style: kalin)),
-              const SizedBox(width: 40),
-            ]),
-          ),
-          const Divider(height: 1),
+          const SizedBox(height: 12),
           Expanded(
-            child: ListView.builder(
-              controller: _kaydirma,
-              itemExtent: _satirYuksekligi,
-              itemCount: liste.length,
-              itemBuilder: (_, i) {
-                final r = liste[i];
-                final id = r['id'] as int;
-                final vurgulu = id == _odak;
-                final cs = Theme.of(context).colorScheme;
-                return Container(
-                  color: vurgulu ? cs.secondaryContainer : null,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                  child: Row(children: [
-                    Expanded(
-                      flex: 6,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: InkWell(
-                          onTap: () => urunSayfasinaGit(id),
-                          borderRadius: BorderRadius.circular(4),
-                          child: Text(s(r['ad']),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: cs.primary, fontWeight: vurgulu ? FontWeight.w700 : FontWeight.w500)),
-                        ),
-                      ),
-                    ),
-                    Expanded(flex: 3, child: Text(s(r['musteri']), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    SizedBox(
-                      width: 160,
-                      child: _AdetHucresi(
-                        key: ValueKey('${yil}_${r['id']}'),
-                        urunId: r['id'] as int,
-                        yil: yil,
-                        adet: dN(r['adet']),
-                        autofocus: vurgulu,
-                        onKaydedildi: () => setState(() {}),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 40,
-                      child: IconButton(
-                        tooltip: 'Ürün sayfasına git',
-                        onPressed: () => urunSayfasinaGit(id),
-                        icon: const Icon(Icons.open_in_new, size: 18),
-                      ),
-                    ),
-                  ]),
-                );
-              },
-            ),
+            child: liste.isEmpty
+                ? Center(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.receipt_long_outlined, size: 40, color: cs.outline),
+                      const SizedBox(height: 8),
+                      Text('$yil için satış yok.', style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                      const SizedBox(height: 8),
+                      FilledButton.tonalIcon(onPressed: _yeni, icon: const Icon(Icons.add, size: 18), label: const Text('Satış ekle')),
+                    ]),
+                  )
+                : Tablo(
+                    onTap: (r) => _duzenle(byId[r['id']]!),
+                    kolonlar: [
+                      Kolon('tarih', 'Tarih', bicim: (v) => tarihGoster(s(v))),
+                      const Kolon('fatura', 'Fatura'),
+                      Kolon('firma', 'Firma', hucre: (r) {
+                        final v = byId[r['id']]!;
+                        return Row(mainAxisSize: MainAxisSize.min, children: [
+                          if (v.yanlisFirma)
+                            Tooltip(
+                              message: 'Özel ürün: sahibi ${v.sahipAd ?? '?'} grubu',
+                              child: const Padding(
+                                padding: EdgeInsets.only(right: 4),
+                                child: Icon(Icons.warning_amber_rounded, size: 16, color: kRenkUyari),
+                              ),
+                            ),
+                          Text(v.musteriAd ?? '(firma yok)', style: TextStyle(color: v.musteriId == null ? kRenkUyari : null)),
+                        ]);
+                      }),
+                      const Kolon('grup', 'Grup'),
+                      Kolon('urun', 'Ürün', hucre: (r) {
+                        final v = byId[r['id']]!;
+                        return SizedBox(
+                          width: 340,
+                          child: InkWell(
+                            onTap: () => urunSayfasinaGit(v.urunId),
+                            child: Text(v.urunAd, overflow: TextOverflow.ellipsis, style: TextStyle(color: cs.primary)),
+                          ),
+                        );
+                      }),
+                      const Kolon('tip', 'Tip'),
+                      const Kolon('adet', 'Adet', sayi: true, ondalik: 0),
+                      const Kolon('notu', 'Not', genislik: 200),
+                      Kolon('_', '', hucre: (r) {
+                        final v = byId[r['id']]!;
+                        return Row(mainAxisSize: MainAxisSize.min, children: [
+                          IconButton(tooltip: 'Düzenle', onPressed: () => _duzenle(v), icon: const Icon(Icons.edit_outlined, size: 17)),
+                          IconButton(
+                            tooltip: 'Sil',
+                            onPressed: () => _sil(v),
+                            icon: const Icon(Icons.delete_outline, size: 18, color: kRenkHata),
+                          ),
+                        ]);
+                      }),
+                    ],
+                    satirlar: [
+                      for (final v in liste)
+                        {
+                          'id': v.id,
+                          'tarih': v.tarih,
+                          'fatura': v.fatura,
+                          'firma': v.musteriAd,
+                          'grup': v.grupAd ?? '',
+                          'urun': v.urunAd,
+                          'tip': v.urunTip == 'ozel' ? 'Özel · ${v.sahipAd ?? '?'}' : 'OEM',
+                          'adet': v.adet,
+                          'notu': v.notu,
+                        },
+                    ],
+                  ),
           ),
         ]);
       },
     );
   }
-}
-
-class _AdetHucresi extends StatefulWidget {
-  final int urunId;
-  final int yil;
-  final double? adet;
-  final bool autofocus;
-  final VoidCallback onKaydedildi;
-  const _AdetHucresi({super.key, required this.urunId, required this.yil, required this.adet, this.autofocus = false, required this.onKaydedildi});
-  @override
-  State<_AdetHucresi> createState() => _AdetHucresiState();
-}
-
-class _AdetHucresiState extends State<_AdetHucresi> {
-  late final _c = TextEditingController(text: widget.adet == null ? '' : fmtK(widget.adet));
-  final _odak = FocusNode();
-  bool _hata = false;
-  late bool _kayitli = widget.adet != null;
-
-  @override
-  void initState() {
-    super.initState();
-    // Kutudan çıkınca yalnızca üstteki sayacı tazele; kayıt her tuşta yapılıyor.
-    _odak.addListener(() {
-      if (!_odak.hasFocus && mounted) widget.onKaydedildi();
-    });
-  }
-
-  @override
-  void dispose() {
-    _odak.dispose();
-    _c.dispose();
-    super.dispose();
-  }
-
-  /// Her değişiklikte doğrudan veritabanına yazar (sayfa değişse de kaybolmaz).
-  void _yaz(String metin) {
-    final t = metin.trim();
-    final v = t.isEmpty ? null : sayiOku(t);
-    if (t.isNotEmpty && (v == null || v < 0)) {
-      setState(() => _hata = true);
-      return;
-    }
-    Db.i.satisYaz(widget.urunId, widget.yil, v);
-    setState(() {
-      _hata = false;
-      _kayitli = v != null && v > 0;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => TextField(
-        controller: _c,
-        focusNode: _odak,
-        autofocus: widget.autofocus,
-        textAlign: TextAlign.right,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(
-          hintText: '—',
-          contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          suffixIcon: _hata
-              ? const Tooltip(message: 'Sayı gir (ör. 120 veya 12,5)', child: Icon(Icons.error, size: 16, color: kRenkHata))
-              : _kayitli
-                  ? const Tooltip(message: 'Kaydedildi', child: Icon(Icons.check_circle, size: 16, color: kRenkBasari))
-                  : null,
-          suffixIconConstraints: const BoxConstraints(minWidth: 28, minHeight: 20),
-        ),
-        onChanged: _yaz,
-        onSubmitted: (_) {
-          widget.onKaydedildi();
-          FocusScope.of(context).nextFocus();
-        },
-      );
 }

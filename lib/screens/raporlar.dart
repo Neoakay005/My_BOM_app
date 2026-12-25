@@ -20,12 +20,12 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
 
   String get _musteriAdi {
     final m = _musteri;
-    if (m == null) return 'Tüm müşteriler';
-    if (m == -1) return 'Müşterisi olmayanlar';
+    if (m == null) return 'Tüm firmalar';
+    if (m == -1) return 'Firması belirtilmemiş';
     for (final x in Db.i.musteriListe()) {
       if (x.id == m) return x.ad;
     }
-    return 'Tüm müşteriler';
+    return 'Tüm firmalar';
   }
 
   Future<void> _musteriSec() async {
@@ -66,7 +66,7 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
     return ValueListenableBuilder<int>(
       valueListenable: seciliYil,
       builder: (context, yil, _) {
-        final satisVar = Db.i.satisListe(yil).any((r) => r['adet'] != null);
+        final satisVar = Db.i.yillar().contains(yil);
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Baslik('Raporlar', alt: 'Reçete × yıllık satış adedi · brüt = net × (1 + fire)', sag: [
             if (_musteri != null && _musteri != -1)
@@ -88,7 +88,7 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
             child: Wrap(spacing: 16, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               YilSecici(yil: yil, onChanged: (v) => seciliYil.value = v),
               Row(mainAxisSize: MainAxisSize.min, children: [
-                SizedBox(width: 260, child: SecimAlani(etiket: 'Müşteri', metin: _musteriAdi, onTap: _musteriSec)),
+                SizedBox(width: 260, child: SecimAlani(etiket: 'Firma', metin: _musteriAdi, onTap: _musteriSec)),
                 if (_musteri != null)
                   IconButton(
                     tooltip: 'Filtreyi kaldır',
@@ -119,7 +119,7 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
           if (!satisVar && _sekme != 3)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: Text('$yil için satış adeti girilmemiş; yıllık toplamlar 0 görünür. "Satış adetleri" ekranından gir.',
+              child: Text('$yil için satış girilmemiş; yıllık toplamlar 0 görünür. "Satışlar" ekranından gir.',
                   style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
           const SizedBox(height: 12),
@@ -136,7 +136,7 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
         if (!_satissizlar) r0 = r0.where((x) => d(x['adet']) > 0).toList();
         return Tablo(kolonlar: const [
           Kolon('urun', 'Ürün', genislik: 320),
-          Kolon('musteri', 'Müşteri'),
+          Kolon('musteri', 'Firma'),
           Kolon('adet', 'Adet', sayi: true, ondalik: 0),
           Kolon('cn', 'CN kodu', bicim: cnFmt),
           Kolon('cn_aciklama', 'CN açıklama', genislik: 300),
@@ -175,7 +175,7 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
         ]);
       case 2:
         return Tablo(kolonlar: const [
-          Kolon('musteri', 'Müşteri'),
+          Kolon('musteri', 'Firma'),
           Kolon('cn', 'CN kodu', bicim: cnFmt),
           Kolon('aciklama', 'Açıklama', genislik: 380),
           Kolon('birim', 'Birim'),
@@ -203,7 +203,7 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
           Expanded(
             child: Tablo(kolonlar: const [
               Kolon('urun', 'Ürün', genislik: 300),
-              Kolon('musteri', 'Müşteri'),
+              Kolon('musteri', 'Firma'),
               Kolon('adet', 'Adet', sayi: true, ondalik: 0),
               Kolon('net_kg', '1 ürün kg', sayi: true, ondalik: 3),
               Kolon('brut_tuketim_kg', 'Brüt tüketim kg', sayi: true, ondalik: 3),
@@ -235,7 +235,7 @@ class _RaporlarEkraniState extends State<RaporlarEkrani> {
           Expanded(
             child: Tablo(kolonlar: const [
               Kolon('urun', 'Ürün', genislik: 300),
-              Kolon('musteri', 'Müşteri'),
+              Kolon('musteri', 'Firma'),
               Kolon('adet', 'Adet', sayi: true, ondalik: 0),
               Kolon('tur', 'İşlem'),
               Kolon('malzeme', 'Malzeme'),
