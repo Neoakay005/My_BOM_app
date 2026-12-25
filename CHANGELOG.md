@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.7.1
+- Düzeltme: malzeme satışı alanları yanlışlıkla `Kaplama.fromRow` içine yazılmıştı; `Sevkiyat.fromRow`'a taşındı (models.dart derleme hataları).
+
 ## 0.7.0
 - **Malzeme satışı:** satış satırı ürün (adet) yerine doğrudan bir malzeme (malzemenin biriminde, genelde kg) olabilir.
   - *Hammadde satışı:* satılan miktar olduğu gibi hesaplanır.
